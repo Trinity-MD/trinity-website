@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IdleNav — Navegador Multi-Conta Ultraleve | Trinity Mídias e Tecnologia</title>
+    <meta name="description" content="Navegador multi-conta nativo para Windows (Rust) e Android (Kotlin + GeckoView) com execução em segundo plano, modo Idle Total e proteção de toque.">
+    <link rel="canonical" href="https://www.trinityds.com.br/projetos/idlenav">
+    <link rel="icon" type="image/png" href="/Imagens/trinity-logo-header.png">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="Trinity Mídia Digital e Tecnologia">
+    <meta property="og:title" content="IdleNav — Navegador Multi-Conta Ultraleve | Trinity Mídias e Tecnologia">
+    <meta property="og:description" content="Navegador multi-conta nativo para Windows (Rust) e Android (Kotlin + GeckoView) com execução em segundo plano, modo Idle Total e proteção de toque.">
+    <meta property="og:url" content="https://www.trinityds.com.br/projetos/idlenav">
+    <meta property="og:image" content="https://www.trinityds.com.br/Imagens/idlenav/feature_graphic_1024x500.png">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="IdleNav — Navegador Multi-Conta Ultraleve | Trinity Mídias e Tecnologia">
+    <meta name="twitter:description" content="Navegador multi-conta nativo para Windows (Rust) e Android (Kotlin + GeckoView) com execução em segundo plano, modo Idle Total e proteção de toque.">
+    <meta name="twitter:image" content="https://www.trinityds.com.br/Imagens/idlenav/feature_graphic_1024x500.png">
+    <link rel="stylesheet" href="/dist/output.css">
+
+    <!-- ========================================================= -->
+    <!-- [GOOGLE & SEO] DADOS ESTRUTURADOS (SoftwareApplication)    -->
+    <!-- ========================================================= -->
+    <script type="application/ld+json">
+    {
+        "@context": "https://schema.org",
+        "@graph": [
+            {
+                "@type": "SoftwareApplication",
+                "@id": "https://www.trinityds.com.br/projetos/idlenav#software",
+                "name": "IdleNav",
+                "alternateName": "IdleNav Multi-Account Browser",
+                "description": "Navegador multi-conta nativo e ultraleve para Windows e Android, projetado para jogos web/WebGL e execução contínua em segundo plano com foco extremo em baixo consumo de RAM, GPU e bateria.",
+                "url": "https://www.trinityds.com.br/projetos/idlenav",
+                "image": "https://www.trinityds.com.br/Imagens/idlenav/feature_graphic_1024x500.png",
+                "softwareVersion": "1.0.0",
+                "applicationCategory": "UtilitiesApplication",
+                "operatingSystem": "Windows, Android",
+                "license": "https://opensource.org/licenses/MIT",
+                "codeRepository": "https://github.com/Trinity-MD/IdleNav",
+                "downloadUrl": "https://github.com/Trinity-MD/IdleNav/releases/latest",
+                "inLanguage": "pt-BR",
+                "author": {
+                    "@type": "Organization",
+                    "@id": "https://www.trinityds.com.br/#organization",
+                    "name": "Trinity Mídia Digital e Tecnologia Ltda",
+                    "url": "https://www.trinityds.com.br"
+                },
+                "publisher": {
+                    "@type": "Organization",
+                    "@id": "https://www.trinityds.com.br/#organization"
+                },
+                "featureList": [
+                    "Shell nativo ultraleve em Rust (~15-25 MB de RAM) sem Electron ou Tauri",
+                    "Sessões isoladas por perfil no Edge WebView2 sem multiplicação de processos de GPU/rede",
+                    "Execução 100% ativa em segundo plano e na Bandeja com 4 camadas anti-throttling",
+                    "Controle granular de GPU/RAM com perfis e telemetria real Win32",
+                    "Painel lateral nativo acoplado BlockIdle v2.1.3 passivo/somente leitura",
+                    "Android nativo em Kotlin + Jetpack Compose + GeckoView com Modo Idle Total (0 FPS) e Proteção de Toque"
+                ]
+            },
+            {
+                "@type": "BreadcrumbList",
+                "@id": "https://www.trinityds.com.br/projetos/idlenav#breadcrumb",
+                "itemListElement": [
+                    {
+                        "@type": "ListItem",
+                        "position": 1,
+                        "name": "Home",
+                        "item": "https://www.trinityds.com.br/"
+                    },
+                    {
+                        "@type": "ListItem",
+                        "position": 2,
+                        "name": "Projetos",
+                        "item": "https://www.trinityds.com.br/projetos"
+                    },
+                    {
+                        "@type": "ListItem",
+                        "position": 3,
+                        "name": "IdleNav",
+                        "item": "https://www.trinityds.com.br/projetos/idlenav"
+                    }
+                ]
+            }
+        ]
+    }
+    </script>
+</head>
+<body class="trinity-home">
+    <header class="th-header">
+        <div class="th-shell th-header-inner">
+            <a class="th-brand" href="/" aria-label="Trinity — Home">
+                <img class="th-brand-logo" src="/Imagens/trinity-logo-header.png" alt="" width="256" height="256">
+                <span>Trinity</span>
+                <small data-i18n="nh_brand_sub">Mídia Digital e Tecnologia</small>
+            </a>
+            <nav class="th-nav" aria-label="Navegação principal">
+                <a href="/" data-i18n="nav_home">Home</a>
+                <a href="/servicos" data-i18n="nav_services">Serviços</a>
+                <a href="/projetos" aria-current="page" data-i18n="nav_projects">Projetos</a>
+                <a href="/sobre" data-i18n="nav_about">Sobre</a>
+                <a href="/faq">FAQ</a>
+                <a href="/contato" data-i18n="nav_contact">Contato</a>
+            </nav>
+            <div class="th-header-actions">
+                <div class="th-languages" aria-label="Idioma">
+                    <button type="button" id="btn-mobile-pt" onclick="changeLanguage('pt')" aria-label="Português">PT</button>
+                    <span aria-hidden="true">/</span>
+                    <button type="button" id="btn-mobile-en" class="opacity-50" onclick="changeLanguage('en')" aria-label="English">EN</button>
+                </div>
+                <a class="th-header-cta" href="/contato" data-i18n="nh_start_project">Iniciar um projeto</a>
+                <button type="button" id="menu-toggle" class="th-menu-toggle" aria-label="Abrir menu" aria-controls="menu-mobile" aria-expanded="false">
+                    <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M3 7h18M3 12h18M3 17h18"/></svg>
+                </button>
+            </div>
+        </div>
+        <nav id="menu-mobile" class="th-mobile-nav hidden" aria-label="Navegação móvel">
+            <a href="/" data-i18n="nav_home">Home</a>
+            <a href="/servicos" data-i18n="nav_services">Serviços</a>
+            <a href="/projetos" aria-current="page" data-i18n="nav_projects">Projetos</a>
+            <a href="/sobre" data-i18n="nav_about">Sobre</a>
+            <a href="/faq">FAQ</a>
+            <a href="/contato" data-i18n="nav_contact">Contato</a>
+            <a class="th-mobile-cta" href="/contato" data-i18n="nh_start_project">Iniciar um projeto</a>
+        </nav>
+    </header>
+
+    <main>
+        <!-- HERO / IDENTIDADE IDLENAV -->
+        <section class="bg-[#0B1020] text-[#F8FAFC] py-14 md:py-20 border-b border-white/10" aria-labelledby="idlenav-hero-title">
+            <div class="th-shell">
+                <nav class="text-xs font-mono text-[#94A3B8] mb-6 flex items-center gap-2" aria-label="Breadcrumb">
+                    <a href="/projetos" class="hover:text-[#22D3EE] transition-colors">Projetos</a>
+                    <span aria-hidden="true">/</span>
+                    <span class="text-[#F8FAFC]">IdleNav</span>
+                </nav>
+
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
+                    <div class="lg:col-span-7">
+                        <div class="flex flex-wrap items-center gap-2 mb-5">
+                            <span class="px-2.5 py-1 text-[11px] font-mono uppercase tracking-wider rounded bg-[#6D5EFC]/20 text-[#F8FAFC] border border-[#6D5EFC]/40">Open Source</span>
+                            <span class="px-2.5 py-1 text-[11px] font-mono uppercase tracking-wider rounded bg-[#111629] text-[#94A3B8] border border-white/10">MIT</span>
+                            <span class="px-2.5 py-1 text-[11px] font-mono uppercase tracking-wider rounded bg-[#111629] text-[#22D3EE] border border-[#22D3EE]/30">Windows Desktop (Rust)</span>
+                            <span class="px-2.5 py-1 text-[11px] font-mono uppercase tracking-wider rounded bg-[#111629] text-[#22D3EE] border border-[#22D3EE]/30">Android (Kotlin)</span>
+                            <span class="px-2.5 py-1 text-[11px] font-mono uppercase tracking-wider rounded bg-[#111629] text-[#94A3B8] border border-white/10">Alta Performance</span>
+                        </div>
+
+                        <div class="flex items-center gap-4 mb-4">
+                            <img src="/Imagens/idlenav/icon_512x512.png" alt="Ícone oficial do IdleNav" width="512" height="512" class="w-14 h-14 sm:w-16 sm:h-16 rounded-xl border border-white/15 bg-[#111629] object-contain shrink-0">
+                            <div>
+                                <h1 id="idlenav-hero-title" class="text-4xl sm:text-5xl md:text-6xl font-bold tracking-tight text-[#F8FAFC] mb-1">IdleNav</h1>
+                                <p class="text-xs sm:text-sm font-mono text-[#22D3EE]">br.com.trinityds.idlenav · v1.0.0</p>
+                            </div>
+                        </div>
+
+                        <p class="text-base sm:text-lg text-[#F8FAFC]/90 leading-relaxed max-w-2xl mb-6">
+                            Navegador multi-conta nativo e ultraleve para Windows e Android, projetado para jogos web/WebGL e execução contínua em segundo plano com foco extremo em baixo consumo de RAM, GPU e bateria.
+                        </p>
+
+                        <div class="border-l-2 border-[#22D3EE] bg-[#111629] px-4 py-3 rounded-r mb-7 max-w-2xl">
+                            <p class="text-xs font-mono uppercase tracking-wider text-[#22D3EE] mb-1">Status Atual</p>
+                            <p class="text-sm text-[#F8FAFC] leading-relaxed mb-0">
+                                <strong>v1.0.0 disponível para Windows</strong> (Open Source no GitHub) + <strong>Versão Android em Teste Aberto na Google Play Store</strong> (<code class="text-[#22D3EE]">br.com.trinityds.idlenav</code>).
+                            </p>
+                        </div>
+
+                        <!-- CTAs PRINCIPAIS -->
+                        <div class="flex flex-wrap gap-3">
+                            <a href="https://github.com/Trinity-MD/IdleNav/releases/download/v1.0.0/IdleNav-Setup-v1.0.0.exe" target="_blank" rel="noopener noreferrer" class="inline-flex items-center justify-center gap-2 px-5 py-3 rounded bg-[#6D5EFC] hover:bg-[#5B4CE8] text-[#F8FAFC] text-sm font-semibold transition-colors">
+                                <span>Baixar Instalador Windows (.exe)</span>
+                            </a>
+                            <a href="https://github.com/Trinity-MD/IdleNav/releases/download/v1.0.0/IdleNav-Portable-v1.0.0.zip" target="_blank" rel="noopener noreferrer" class="inline-flex items-center justify-center gap-2 px-4 py-3 rounded bg-[#111629] hover:bg-[#19203A] text-[#F8FAFC] border border-white/15 text-sm font-semibold transition-colors">
+                                <span>Windows Portátil (.zip)</span>
+                            </a>
+                            <a href="https://github.com/Trinity-MD/IdleNav" target="_blank" rel="noopener noreferrer" class="inline-flex items-center justify-center gap-2 px-4 py-3 rounded bg-transparent hover:bg-white/5 text-[#22D3EE] border border-[#22D3EE]/40 text-sm font-semibold transition-colors">
+                                <span>Código-Fonte (GitHub) ↗</span>
+                            </a>
+                        </div>
+                    </div>
+
+                    <div class="lg:col-span-5">
+                        <div class="bg-[#111629] border border-white/10 rounded-lg p-3 sm:p-4">
+                            <img src="/Imagens/idlenav/feature_graphic_1024x500.png" alt="Banner oficial do IdleNav para Windows e Android" width="1024" height="500" class="w-full h-auto rounded border border-white/10">
+                            <div class="mt-3 pt-3 border-t border-white/10 flex flex-wrap items-center justify-between gap-2 text-xs font-mono text-[#94A3B8]">
+                                <span>MIT OPEN SOURCE</span>
+                                <span>RAM ~15–25 MB · 0 FPS IDLE</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- CANAIS DE DISTRIBUIÇÃO & DOWNLOADS -->
+        <section class="bg-[#111629] text-[#F8FAFC] py-12 border-b border-white/10" aria-labelledby="idlenav-downloads-title">
+            <div class="th-shell">
+                <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-8">
+                    <div>
+                        <p class="text-xs font-mono uppercase tracking-wider text-[#22D3EE] mb-2">Distribuição Oficial</p>
+                        <h2 id="idlenav-downloads-title" class="text-2xl sm:text-3xl font-bold tracking-tight text-[#F8FAFC] mb-0">Downloads, Releases e Repositório</h2>
+                    </div>
+                    <a href="https://github.com/Trinity-MD/IdleNav/releases/latest" target="_blank" rel="noopener noreferrer" class="text-sm font-mono text-[#22D3EE] hover:underline">
+                        Ver última release no GitHub (v1.0.0) ↗
+                    </a>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+                    <a href="https://github.com/Trinity-MD/IdleNav/releases/download/v1.0.0/IdleNav-Setup-v1.0.0.exe" target="_blank" rel="noopener noreferrer" class="block bg-[#0B1020] border border-[#6D5EFC]/50 hover:border-[#6D5EFC] rounded-md p-5 transition-colors">
+                        <p class="text-[11px] font-mono uppercase tracking-wider text-[#22D3EE] mb-2">Windows · Instalador</p>
+                        <h3 class="text-base font-bold text-[#F8FAFC] mb-1">IdleNav-Setup-v1.0.0.exe</h3>
+                        <p class="text-xs text-[#94A3B8] mb-0">Instalador nativo Inno Setup com atalhos e WebView2.</p>
+                    </a>
+
+                    <a href="https://github.com/Trinity-MD/IdleNav/releases/download/v1.0.0/IdleNav-Portable-v1.0.0.zip" target="_blank" rel="noopener noreferrer" class="block bg-[#0B1020] border border-white/10 hover:border-[#22D3EE]/60 rounded-md p-5 transition-colors">
+                        <p class="text-[11px] font-mono uppercase tracking-wider text-[#22D3EE] mb-2">Windows · Portátil</p>
+                        <h3 class="text-base font-bold text-[#F8FAFC] mb-1">IdleNav-Portable-v1.0.0.zip</h3>
+                        <p class="text-xs text-[#94A3B8] mb-0">Pacote portátil pronto para executar sem instalação.</p>
+                    </a>
+
+                    <a href="https://github.com/Trinity-MD/IdleNav/releases/latest" target="_blank" rel="noopener noreferrer" class="block bg-[#0B1020] border border-white/10 hover:border-[#22D3EE]/60 rounded-md p-5 transition-colors">
+                        <p class="text-[11px] font-mono uppercase tracking-wider text-[#94A3B8] mb-2">GitHub Releases</p>
+                        <h3 class="text-base font-bold text-[#F8FAFC] mb-1">Notas de Versão & Código</h3>
+                        <p class="text-xs text-[#94A3B8] mb-0">Checksums, changelogs e builds oficiais em Trinity-MD/IdleNav.</p>
+                    </a>
+
+                    <!-- TODO: substituir pelo link final da Google Play Store quando sair de Teste Aberto -->
+                    <div class="bg-[#0B1020] border border-white/10 rounded-md p-5 flex flex-col justify-between" aria-label="Android na Google Play em Teste Aberto">
+                        <div>
+                            <p class="text-[11px] font-mono uppercase tracking-wider text-[#94A3B8] mb-2">Android · Google Play</p>
+                            <h3 class="text-base font-bold text-[#F8FAFC] mb-1">Em breve na Google Play (Teste Aberto)</h3>
+                        </div>
+                        <p class="text-xs font-mono text-[#22D3EE] mb-0">Pacote: br.com.trinityds.idlenav</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- DESTAQUES TÉCNICOS: WINDOWS & ANDROID -->
+        <section class="th-section bg-[#F5F6F5] text-[#202632]" aria-labelledby="idlenav-tech-title">
+            <div class="th-shell">
+                <div class="max-w-3xl mb-12">
+                    <p class="th-eyebrow text-[#126d79]">Arquitetura & Destaques Técnicos</p>
+                    <h2 id="idlenav-tech-title" class="text-3xl sm:text-4xl font-bold tracking-tight text-[#202632] mb-3">Engenharia nativa para sustentar múltiplas contas sem desperdício de hardware.</h2>
+                    <p class="text-sm sm:text-base text-[#46555a] leading-relaxed mb-0">Cada plataforma foi escrita com stack nativa e controle direto sobre ciclo de vida, renderização WebGL, memória e energia.</p>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                    <!-- VERSÃO WINDOWS -->
+                    <article class="bg-[#0B1020] text-[#F8FAFC] border border-[#6D5EFC]/35 rounded-md p-6 sm:p-8 flex flex-col justify-between">
+                        <div>
+                            <div class="flex items-center justify-between gap-3 border-b border-white/10 pb-4 mb-6">
+                                <div>
+                                    <p class="text-xs font-mono uppercase tracking-wider text-[#22D3EE] mb-1">Desktop Nativo</p>
+                                    <h3 class="text-2xl font-bold text-[#F8FAFC] mb-0">Versão Windows</h3>
+                                </div>
+                                <span class="px-2.5 py-1 text-[11px] font-mono rounded bg-[#111629] text-[#94A3B8] border border-white/10">Rust + Win32 + WebView2</span>
+                            </div>
+
+                            <p class="text-xs font-mono text-[#94A3B8] mb-5">Rust + Win32 + Direct2D + DirectWrite + Edge WebView2</p>
+
+                            <ul class="space-y-4 text-sm text-[#F8FAFC]/90 leading-relaxed list-none pl-0 mb-0">
+                                <li class="border-l-2 border-[#6D5EFC] pl-4">
+                                    <strong class="block text-[#F8FAFC] mb-1">Shell nativo ultraleve (~15–25 MB de RAM)</strong>
+                                    <span class="text-[#94A3B8]">Zero Electron e zero Tauri; interface renderizada diretamente via Direct2D/DirectWrite com binário final de ~1,3 MB.</span>
+                                </li>
+                                <li class="border-l-2 border-[#6D5EFC] pl-4">
+                                    <strong class="block text-[#F8FAFC] mb-1">Sessões isoladas em ambiente compartilhado</strong>
+                                    <span class="text-[#94A3B8]">1 único <code class="text-[#22D3EE]">ICoreWebView2Environment</code> com <code class="text-[#22D3EE]">ProfileName</code> isolado por conta, evitando multiplicação de processos de GPU/rede.</span>
+                                </li>
+                                <li class="border-l-2 border-[#6D5EFC] pl-4">
+                                    <strong class="block text-[#F8FAFC] mb-1">Execução 100% ativa em segundo plano e na Bandeja</strong>
+                                    <span class="text-[#94A3B8]">4 camadas anti-throttling sem suspender renderização lógica do jogo.</span>
+                                </li>
+                                <li class="border-l-2 border-[#6D5EFC] pl-4">
+                                    <strong class="block text-[#F8FAFC] mb-1">Controle granular de GPU/RAM</strong>
+                                    <span class="text-[#94A3B8]">Perfis prontos (<code class="text-[#F8FAFC]">Ultra Eco</code>, <code class="text-[#F8FAFC]">Idle Farm</code>, <code class="text-[#F8FAFC]">Equilibrado</code>, <code class="text-[#F8FAFC]">Fluido</code>) + <code class="text-[#F8FAFC]">★ Meu Perfil</code>, controle de FPS (1–60), escala 3D WebGL (<code class="text-[#F8FAFC]">144p</code> a <code class="text-[#F8FAFC]">1080p</code>/Nativo), <em>Static Frame</em>, opção <em>Sem MSAA GPU</em>, GC Leve, Trim de RAM e telemetria real por processo Win32.</span>
+                                </li>
+                                <li class="border-l-2 border-[#6D5EFC] pl-4">
+                                    <strong class="block text-[#F8FAFC] mb-1">Painel lateral nativo acoplado (BlockIdle v2.1.3 unificado)</strong>
+                                    <span class="text-[#94A3B8]">100% passivo/somente leitura, com barra fixa de DPS (<code class="text-[#F8FAFC]">1s/5s/15s/30s/60s</code>), filtro/fixação de drops com projeções <code class="text-[#F8FAFC]">1h</code>/<code class="text-[#F8FAFC]">8h</code> e <code class="text-[#F8FAFC]">Ouro/h</code>, resumo completo de ondas e calculadora recursiva de craft com 971 receitas.</span>
+                                </li>
+                            </ul>
+                        </div>
+                    </article>
+
+                    <!-- VERSÃO ANDROID -->
+                    <article class="bg-[#111629] text-[#F8FAFC] border border-[#22D3EE]/30 rounded-md p-6 sm:p-8 flex flex-col justify-between">
+                        <div>
+                            <div class="flex items-center justify-between gap-3 border-b border-white/10 pb-4 mb-6">
+                                <div>
+                                    <p class="text-xs font-mono uppercase tracking-wider text-[#22D3EE] mb-1">Mobile Nativo</p>
+                                    <h3 class="text-2xl font-bold text-[#F8FAFC] mb-0">Versão Android</h3>
+                                </div>
+                                <span class="px-2.5 py-1 text-[11px] font-mono rounded bg-[#0B1020] text-[#94A3B8] border border-white/10">Kotlin + GeckoView</span>
+                            </div>
+
+                            <p class="text-xs font-mono text-[#94A3B8] mb-5">Kotlin + Jetpack Compose + GeckoView</p>
+
+                            <ul class="space-y-4 text-sm text-[#F8FAFC]/90 leading-relaxed list-none pl-0 mb-0">
+                                <li class="border-l-2 border-[#22D3EE] pl-4">
+                                    <strong class="block text-[#F8FAFC] mb-1">Multi-conta ilimitado com renderização inteligente (máx. 1 ou 2 telas)</strong>
+                                    <span class="text-[#94A3B8]">Suporte a múltiplas sessões isoladas (<code class="text-[#22D3EE]">contextId</code>) rodando em paralelo, limitando a renderização visual a 1 slot (Foco) ou 2 slots (Split) e cortando 100% do vídeo WebGL das abas ocultas.</span>
+                                </li>
+                                <li class="border-l-2 border-[#22D3EE] pl-4">
+                                    <strong class="block text-[#F8FAFC] mb-1">Modo Idle Total (0 FPS de vídeo)</strong>
+                                    <span class="text-[#94A3B8]">Botão de 1 toque (e ativação automática ao minimizar) que corta draw calls WebGL e exibe cortina preta AMOLED mantendo JS e conexão ativos em segundo plano via <em>Foreground Service</em>.</span>
+                                </li>
+                                <li class="border-l-2 border-[#22D3EE] pl-4">
+                                    <strong class="block text-[#F8FAFC] mb-1">Proteção de Toque (estilo Gaming Hub)</strong>
+                                    <span class="text-[#94A3B8]">Botão flutuante arrastável que trava toques acidentais, evita bloqueio automático da tela, permite ajustar esmaecimento de <code class="text-[#F8FAFC]">1%</code> a <code class="text-[#F8FAFC]">100%</code> (brilho de hardware + overlay AMOLED) e destrava ao arrastar o cadeado.</span>
+                                </li>
+                                <li class="border-l-2 border-[#22D3EE] pl-4">
+                                    <strong class="block text-[#F8FAFC] mb-1">Gerenciador de Extensões nativo</strong>
+                                    <span class="text-[#94A3B8]">BlockIdle v2 integrado com toggle Ativar/Desativar + importação de extensões <code class="text-[#F8FAFC]">.xpi</code> / <code class="text-[#F8FAFC]">.zip</code>.</span>
+                                </li>
+                            </ul>
+                        </div>
+
+                        <div class="mt-8 pt-5 border-t border-white/10 flex items-center justify-between gap-4">
+                            <img src="/Imagens/idlenav/idlenav_logo.png" alt="Logotipo principal IdleNav" width="1024" height="1024" class="w-11 h-11 rounded border border-white/10 bg-[#0B1020] object-contain shrink-0" loading="lazy">
+                            <p class="text-xs text-[#94A3B8] mb-0">Arquitetura 100% local, sem telemetria de rastreamento ou servidores intermediários.</p>
+                        </div>
+                    </article>
+                </div>
+
+                <!-- STACK TECNOLÓGICA -->
+                <div class="mt-12 bg-white border border-[#c8d0cf] rounded-sm p-6 sm:p-8">
+                    <p class="th-eyebrow text-[#126d79] mb-3">Stack Tecnológica</p>
+                    <div class="flex flex-wrap gap-2.5">
+                        <span class="px-3 py-1.5 text-xs font-mono font-semibold bg-[#0B1020] text-[#F8FAFC] rounded-sm">Rust</span>
+                        <span class="px-3 py-1.5 text-xs font-mono font-semibold bg-[#0B1020] text-[#F8FAFC] rounded-sm">Win32 / Direct2D</span>
+                        <span class="px-3 py-1.5 text-xs font-mono font-semibold bg-[#0B1020] text-[#F8FAFC] rounded-sm">Edge WebView2</span>
+                        <span class="px-3 py-1.5 text-xs font-mono font-semibold bg-[#111629] text-[#F8FAFC] rounded-sm">Kotlin</span>
+                        <span class="px-3 py-1.5 text-xs font-mono font-semibold bg-[#111629] text-[#F8FAFC] rounded-sm">Jetpack Compose</span>
+                        <span class="px-3 py-1.5 text-xs font-mono font-semibold bg-[#111629] text-[#F8FAFC] rounded-sm">Mozilla GeckoView</span>
+                        <span class="px-3 py-1.5 text-xs font-mono font-semibold bg-[#E5ECEB] text-[#202632] border border-[#c8d0cf] rounded-sm">JavaScript (WebExtensions)</span>
+                        <span class="px-3 py-1.5 text-xs font-mono font-semibold bg-[#E5ECEB] text-[#202632] border border-[#c8d0cf] rounded-sm">Inno Setup</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- LINKS DE GOVERNANÇA & CTA FINAL -->
+        <section class="th-section th-final" aria-labelledby="idlenav-final-title">
+            <div class="th-shell flex flex-col md:flex-row items-start md:items-center justify-between gap-8">
+                <div>
+                    <p class="th-eyebrow">Open Source · Trinity Mídias e Tecnologia</p>
+                    <h2 id="idlenav-final-title" class="text-2xl sm:text-3xl font-bold tracking-tight text-[#202632] mb-2">Transparência técnica e código auditável.</h2>
+                    <p class="text-sm text-[#46555a] max-w-2xl mb-0">Consulte o código-fonte aberto sob licença MIT no GitHub ou leia a Política de Privacidade pública oficial do aplicativo.</p>
+                </div>
+                <div class="flex flex-wrap items-center gap-4 shrink-0">
+                    <a class="th-button th-button-ink" href="/projetos">Voltar para Projetos</a>
+                    <a class="th-button bg-white border border-[#202632]/25 text-[#202632] hover:bg-[#F5F6F5]" href="/contato">Falar com a Trinity</a>
+                </div>
+            </div>
+            <div class="th-shell mt-8 pt-5 border-t border-[#202632]/15 flex flex-wrap items-center justify-between gap-4 text-xs text-[#46555a]">
+                <span>IdleNav · Pacote Android: <code class="font-mono">br.com.trinityds.idlenav</code></span>
+                <a href="/projetos/idlenav/privacidade" class="font-semibold underline underline-offset-4 hover:text-[#202632]">Política de Privacidade</a>
+            </div>
+        </section>
+    </main>
+
+    <footer class="th-footer">
+        <div class="th-shell">
+            <div class="th-footer-grid">
+                <div>
+                    <p class="th-footer-brand">Trinity</p>
+                    <p class="th-eyebrow" data-i18n="nh_brand_sub">Mídia Digital e Tecnologia</p>
+                    <p data-i18n="nh_footer_desc">Desenvolvimento Full Stack, sistemas em produção, aplicativos, APIs, integrações e infraestrutura.</p>
+                </div>
+                <nav aria-label="Navegação do rodapé">
+                    <p class="th-eyebrow" data-i18n="nh_footer_nav">Navegação</p>
+                    <a href="/" data-i18n="nav_home">Home</a>
+                    <a href="/servicos" data-i18n="nav_services">Serviços</a>
+                    <a href="/projetos" data-i18n="nav_projects">Projetos</a>
+                    <a href="/sobre" data-i18n="nav_about">Sobre</a>
+                    <a href="/faq">FAQ</a>
+                    <a href="/contato" data-i18n="nav_contact">Contato</a>
+                    <p class="th-eyebrow" style="margin-top: 1rem;">Soluções</p>
+                    <a href="/solucoes/software-sob-medida">Software Sob Medida</a>
+                    <a href="/solucoes/logistica-offline">Logística Offline</a>
+                    <a href="/solucoes/modernizacao-legados">Modernização de Legados</a>
+                </nav>
+                <div>
+                    <p class="th-eyebrow" data-i18n="nh_footer_position">Posicionamento</p>
+                    <p data-i18n="nh_panel_title">Desenvolvedor Full Stack Pleno — atuação end-to-end</p>
+                </div>
+            </div>
+            <div class="th-footer-bottom">
+                <p>&copy; 2026 Trinity Mídia Digital e Tecnologia. <span data-i18n="footer_rights">Todos os direitos reservados.</span></p>
+                <span data-i18n="nh_footer_note">Arquitetura, código e deploy sob condução direta</span>
+            </div>
+        </div>
+    </footer>
+
+    <script src="/js/ui.js" defer></script>
+    <script type="module" src="/js/main.js" defer></script>
+</body>
+</html>

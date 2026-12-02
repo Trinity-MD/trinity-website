@@ -30,6 +30,8 @@ ALL_CANONICAL_URLS = [
     f"https://{HOST}/faq",
     f"https://{HOST}/projetos",
     f"https://{HOST}/projetos/transporta",
+    f"https://{HOST}/projetos/idlenav",
+    f"https://{HOST}/projetos/idlenav/privacidade",
     f"https://{HOST}/solucoes/logistica-offline",
     f"https://{HOST}/solucoes/modernizacao-legados",
     f"https://{HOST}/solucoes/software-sob-medida",
@@ -141,6 +143,10 @@ def detect_changed_urls(project_root):
             detected.add(f"https://{HOST}/faq")
         elif "paginas/projetos/transporta" in f:
             detected.add(f"https://{HOST}/projetos/transporta")
+        elif "paginas/projetos/idlenav/privacidade" in f:
+            detected.add(f"https://{HOST}/projetos/idlenav/privacidade")
+        elif "paginas/projetos/idlenav" in f:
+            detected.add(f"https://{HOST}/projetos/idlenav")
         elif "paginas/solucoes/logistica-offline" in f:
             detected.add(f"https://{HOST}/solucoes/logistica-offline")
         elif "paginas/solucoes/modernizacao-legados" in f:

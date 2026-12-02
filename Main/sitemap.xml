@@ -16,7 +16,7 @@
 
   <url>
     <loc>https://www.trinityds.com.br/projetos</loc>
-    <lastmod>2026-10-26</lastmod>
+    <lastmod>2026-12-02</lastmod>
   </url>
 
   <url>
@@ -44,6 +44,17 @@
   <url>
     <loc>https://www.trinityds.com.br/projetos/transporta</loc>
     <lastmod>2026-10-25</lastmod>
+  </url>
+
+  <!-- Projeto 2: IdleNav -->
+  <url>
+    <loc>https://www.trinityds.com.br/projetos/idlenav</loc>
+    <lastmod>2026-12-02</lastmod>
+  </url>
+
+  <url>
+    <loc>https://www.trinityds.com.br/projetos/idlenav/privacidade</loc>
+    <lastmod>2026-12-02</lastmod>
   </url>
 
   <!-- SOLUÇÕES ESTRATÉGICAS (TOPIC CLUSTERS) -->
