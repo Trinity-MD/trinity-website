@@ -34,7 +34,6 @@
                 "description": "Navegador multi-conta nativo e ultraleve para Windows e Android, projetado para jogos web/WebGL e execução contínua em segundo plano com foco extremo em baixo consumo de RAM, GPU e bateria.",
                 "url": "https://www.trinityds.com.br/projetos/idlenav",
                 "image": "https://www.trinityds.com.br/Imagens/idlenav/feature_graphic_1024x500.png",
-                "softwareVersion": "1.0.0",
                 "applicationCategory": "UtilitiesApplication",
                 "operatingSystem": "Windows, Android",
                 "license": "https://opensource.org/licenses/MIT",
@@ -56,7 +55,7 @@
                     "Sessões isoladas por perfil no Edge WebView2 sem multiplicação de processos de GPU/rede",
                     "Execução 100% ativa em segundo plano e na Bandeja com 4 camadas anti-throttling",
                     "Controle granular de GPU/RAM com perfis e telemetria real Win32",
-                    "Painel lateral nativo acoplado BlockIdle v2.1.3 passivo/somente leitura",
+                    "Painel lateral nativo com extensão opcional BlockIdle passivo/somente leitura",
                     "Android nativo em Kotlin + Jetpack Compose + GeckoView com Modo Idle Total (0 FPS) e Proteção de Toque"
                 ]
             },
@@ -151,7 +150,7 @@
                             <img src="/Imagens/idlenav/icon_512x512.png" alt="Ícone oficial do IdleNav" width="512" height="512" class="w-14 h-14 sm:w-16 sm:h-16 rounded-xl border border-white/15 bg-[#111629] object-contain shrink-0">
                             <div>
                                 <h1 id="idlenav-hero-title" class="text-4xl sm:text-5xl md:text-6xl font-bold tracking-tight text-[#F8FAFC] mb-1">IdleNav</h1>
-                                <p class="text-xs sm:text-sm font-mono text-[#22D3EE]">br.com.trinityds.idlenav · v1.0.0</p>
+                                <p class="text-xs sm:text-sm font-mono text-[#22D3EE]">br.com.trinityds.idlenav</p>
                             </div>
                         </div>
 
@@ -162,17 +161,14 @@
                         <div class="border-l-2 border-[#22D3EE] bg-[#111629] px-4 py-3 rounded-r mb-7 max-w-2xl">
                             <p class="text-xs font-mono uppercase tracking-wider text-[#22D3EE] mb-1">Status Atual</p>
                             <p class="text-sm text-[#F8FAFC] leading-relaxed mb-0">
-                                <strong>v1.0.0 disponível para Windows</strong> (Open Source no GitHub) + <strong>Versão Android em Teste Aberto na Google Play Store</strong> (<code class="text-[#22D3EE]">br.com.trinityds.idlenav</code>).
+                                <strong>Windows x64 e Android ARM64 disponíveis no GitHub.</strong> Escolha o instalador, a versão portátil ou o APK na seção de downloads.
                             </p>
                         </div>
 
                         <!-- CTAs PRINCIPAIS -->
                         <div class="flex flex-wrap gap-3">
-                            <a href="https://github.com/Trinity-MD/IdleNav/releases/download/v1.0.0/IdleNav-Setup-v1.0.0.exe" target="_blank" rel="noopener noreferrer" class="inline-flex items-center justify-center gap-2 px-5 py-3 rounded bg-[#6D5EFC] hover:bg-[#5B4CE8] text-[#F8FAFC] text-sm font-semibold transition-colors">
-                                <span>Baixar Instalador Windows (.exe)</span>
-                            </a>
-                            <a href="https://github.com/Trinity-MD/IdleNav/releases/download/v1.0.0/IdleNav-Portable-v1.0.0.zip" target="_blank" rel="noopener noreferrer" class="inline-flex items-center justify-center gap-2 px-4 py-3 rounded bg-[#111629] hover:bg-[#19203A] text-[#F8FAFC] border border-white/15 text-sm font-semibold transition-colors">
-                                <span>Windows Portátil (.zip)</span>
+                            <a href="https://github.com/Trinity-MD/IdleNav/releases/latest" target="_blank" rel="noopener noreferrer" class="inline-flex items-center justify-center gap-2 px-5 py-3 rounded bg-[#6D5EFC] hover:bg-[#5B4CE8] text-[#F8FAFC] text-sm font-semibold transition-colors">
+                                <span>Downloads Windows e Android</span>
                             </a>
                             <a href="https://github.com/Trinity-MD/IdleNav" target="_blank" rel="noopener noreferrer" class="inline-flex items-center justify-center gap-2 px-4 py-3 rounded bg-transparent hover:bg-white/5 text-[#22D3EE] border border-[#22D3EE]/40 text-sm font-semibold transition-colors">
                                 <span>Código-Fonte (GitHub) ↗</span>
@@ -185,7 +181,7 @@
                             <img src="/Imagens/idlenav/feature_graphic_1024x500.png" alt="Banner oficial do IdleNav para Windows e Android" width="1024" height="500" class="w-full h-auto rounded border border-white/10">
                             <div class="mt-3 pt-3 border-t border-white/10 flex flex-wrap items-center justify-between gap-2 text-xs font-mono text-[#94A3B8]">
                                 <span>MIT OPEN SOURCE</span>
-                                <span>RAM ~15–25 MB · 0 FPS IDLE</span>
+                                <span>Shell Windows ~15–25 MB · 0 FPS IDLE</span>
                             </div>
                         </div>
                     </div>
@@ -202,20 +198,20 @@
                         <h2 id="idlenav-downloads-title" class="text-2xl sm:text-3xl font-bold tracking-tight text-[#F8FAFC] mb-0">Downloads, Releases e Repositório</h2>
                     </div>
                     <a href="https://github.com/Trinity-MD/IdleNav/releases/latest" target="_blank" rel="noopener noreferrer" class="text-sm font-mono text-[#22D3EE] hover:underline">
-                        Ver última release no GitHub (v1.0.0) ↗
+                        Ver última release no GitHub ↗
                     </a>
                 </div>
 
                 <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-                    <a href="https://github.com/Trinity-MD/IdleNav/releases/download/v1.0.0/IdleNav-Setup-v1.0.0.exe" target="_blank" rel="noopener noreferrer" class="block bg-[#0B1020] border border-[#6D5EFC]/50 hover:border-[#6D5EFC] rounded-md p-5 transition-colors">
+                    <a href="https://github.com/Trinity-MD/IdleNav/releases/latest" target="_blank" rel="noopener noreferrer" class="block bg-[#0B1020] border border-[#6D5EFC]/50 hover:border-[#6D5EFC] rounded-md p-5 transition-colors">
                         <p class="text-[11px] font-mono uppercase tracking-wider text-[#22D3EE] mb-2">Windows · Instalador</p>
-                        <h3 class="text-base font-bold text-[#F8FAFC] mb-1">IdleNav-Setup-v1.0.0.exe</h3>
+                        <h3 class="text-base font-bold text-[#F8FAFC] mb-1">Instalador (.exe)</h3>
                         <p class="text-xs text-[#94A3B8] mb-0">Instalador nativo Inno Setup com atalhos e WebView2.</p>
                     </a>
 
-                    <a href="https://github.com/Trinity-MD/IdleNav/releases/download/v1.0.0/IdleNav-Portable-v1.0.0.zip" target="_blank" rel="noopener noreferrer" class="block bg-[#0B1020] border border-white/10 hover:border-[#22D3EE]/60 rounded-md p-5 transition-colors">
+                    <a href="https://github.com/Trinity-MD/IdleNav/releases/latest" target="_blank" rel="noopener noreferrer" class="block bg-[#0B1020] border border-white/10 hover:border-[#22D3EE]/60 rounded-md p-5 transition-colors">
                         <p class="text-[11px] font-mono uppercase tracking-wider text-[#22D3EE] mb-2">Windows · Portátil</p>
-                        <h3 class="text-base font-bold text-[#F8FAFC] mb-1">IdleNav-Portable-v1.0.0.zip</h3>
+                        <h3 class="text-base font-bold text-[#F8FAFC] mb-1">Versão portátil (.zip)</h3>
                         <p class="text-xs text-[#94A3B8] mb-0">Pacote portátil pronto para executar sem instalação.</p>
                     </a>
 
@@ -225,14 +221,11 @@
                         <p class="text-xs text-[#94A3B8] mb-0">Checksums, changelogs e builds oficiais em Trinity-MD/IdleNav.</p>
                     </a>
 
-                    <!-- TODO: substituir pelo link final da Google Play Store quando sair de Teste Aberto -->
-                    <div class="bg-[#0B1020] border border-white/10 rounded-md p-5 flex flex-col justify-between" aria-label="Android na Google Play em Teste Aberto">
-                        <div>
-                            <p class="text-[11px] font-mono uppercase tracking-wider text-[#94A3B8] mb-2">Android · Google Play</p>
-                            <h3 class="text-base font-bold text-[#F8FAFC] mb-1">Em breve na Google Play (Teste Aberto)</h3>
-                        </div>
-                        <p class="text-xs font-mono text-[#22D3EE] mb-0">Pacote: br.com.trinityds.idlenav</p>
-                    </div>
+                    <a href="https://github.com/Trinity-MD/IdleNav/releases/latest" target="_blank" rel="noopener noreferrer" class="block bg-[#0B1020] border border-white/10 hover:border-[#22D3EE]/60 rounded-md p-5 transition-colors">
+                        <p class="text-[11px] font-mono uppercase tracking-wider text-[#94A3B8] mb-2">Android · GitHub</p>
+                        <h3 class="text-base font-bold text-[#F8FAFC] mb-1">APK para Android ARM64</h3>
+                        <p class="text-xs text-[#94A3B8] mb-0">Nos arquivos da release, escolha o APK com sufixo github-arm64.apk.</p>
+                    </a>
                 </div>
             </div>
         </section>
@@ -278,7 +271,7 @@
                                     <span class="text-[#94A3B8]">Perfis prontos (<code class="text-[#F8FAFC]">Ultra Eco</code>, <code class="text-[#F8FAFC]">Idle Farm</code>, <code class="text-[#F8FAFC]">Equilibrado</code>, <code class="text-[#F8FAFC]">Fluido</code>) + <code class="text-[#F8FAFC]">★ Meu Perfil</code>, controle de FPS (1–60), escala 3D WebGL (<code class="text-[#F8FAFC]">144p</code> a <code class="text-[#F8FAFC]">1080p</code>/Nativo), <em>Static Frame</em>, opção <em>Sem MSAA GPU</em>, GC Leve, Trim de RAM e telemetria real por processo Win32.</span>
                                 </li>
                                 <li class="border-l-2 border-[#6D5EFC] pl-4">
-                                    <strong class="block text-[#F8FAFC] mb-1">Painel lateral nativo acoplado (BlockIdle v2.1.3 unificado)</strong>
+                                    <strong class="block text-[#F8FAFC] mb-1">Painel lateral nativo com extensão opcional</strong>
                                     <span class="text-[#94A3B8]">100% passivo/somente leitura, com barra fixa de DPS (<code class="text-[#F8FAFC]">1s/5s/15s/30s/60s</code>), filtro/fixação de drops com projeções <code class="text-[#F8FAFC]">1h</code>/<code class="text-[#F8FAFC]">8h</code> e <code class="text-[#F8FAFC]">Ouro/h</code>, resumo completo de ondas e calculadora recursiva de craft com 971 receitas.</span>
                                 </li>
                             </ul>
