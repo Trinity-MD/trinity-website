@@ -7,86 +7,165 @@
 <title>CAOS Brasil — Demo Mapa 1 (Rio de Janeiro)</title>
 <style>
   :root {
-    --bg: #14161c;
-    --panel: #1f232d;
-    --border: #333a4a;
-    --text: #eef1f6;
-    --muted: #9aa4b8;
+    --bg: #101218;
+    --panel: #1b1f29;
+    --panel2: #242a38;
+    --border: #333b4f;
+    --text: #eef2f8;
+    --muted: #9aa5ba;
     --accent: #38bdf8;
+    --gold: #facc15;
     --ally: #22c55e;
     --enemy: #ef4444;
     --tank: #f59e0b;
-    --melee: #e11d48;
-    --ranged: #10b981;
+    --melee: #fb7185;
+    --ranged: #34d399;
   }
   * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
   body {
     background: var(--bg);
     color: var(--text);
-    font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
     display: flex;
     flex-direction: column;
     align-items: center;
     min-height: 100vh;
     min-height: 100dvh;
-    padding: 12px;
-    gap: 10px;
+    padding: 10px;
+    gap: 8px;
     overscroll-behavior-y: contain;
     user-select: none;
     -webkit-user-select: none;
   }
-  header {
+  .app-shell {
     width: 100%;
-    max-width: 1200px;
+    max-width: 1180px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+  }
+  header, .hud-bar, .command-bar, .toolbar, .legend {
+    width: 100%;
+    max-width: 1180px;
+  }
+  header {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
-    gap: 10px;
+    gap: 8px;
     background: var(--panel);
     border: 1px solid var(--border);
     border-radius: 10px;
-    padding: 10px 14px;
+    padding: 8px 14px;
   }
-  .title {
-    display: flex;
-    align-items: baseline;
-    gap: 10px;
-  }
-  .title h1 { font-size: 16px; letter-spacing: 0.4px; }
+  .title { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+  .title h1 { font-size: 16px; letter-spacing: 0.3px; }
   .title span { font-size: 12px; color: var(--muted); }
-  .tabs, .controls {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 8px;
-  }
-  button, select {
-    background: #2a3040;
+  .tabs, .control-group { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+  button {
+    background: var(--panel2);
     color: var(--text);
     border: 1px solid var(--border);
-    border-radius: 6px;
+    border-radius: 7px;
     padding: 7px 12px;
     font-size: 13px;
     cursor: pointer;
     touch-action: manipulation;
-    transition: background 0.15s, border-color 0.15s, transform 0.08s;
+    transition: background 0.15s, border-color 0.15s, transform 0.06s;
   }
-  button:active { transform: scale(0.96); }
-  button:hover { background: #353d52; }
+  button:hover:not(:disabled) { background: #30384b; }
+  button:active:not(:disabled) { transform: scale(0.96); }
+  button:disabled { opacity: 0.48; cursor: not-allowed; }
   button.active {
     background: var(--accent);
-    color: #0b1120;
+    color: #081224;
     border-color: var(--accent);
-    font-weight: 600;
+    font-weight: 700;
+  }
+  button.primary {
+    background: linear-gradient(135deg, #22c55e, #16a34a);
+    border-color: #22c55e;
+    color: #041b0c;
+    font-weight: 700;
+    padding: 9px 20px;
+    font-size: 14px;
   }
   button.spawn-melee { border-color: var(--melee); }
   button.spawn-ranged { border-color: var(--ranged); }
   button.spawn-tank { border-color: var(--tank); }
-  button.danger { border-color: var(--enemy); color: #fecaca; }
-  .toolbar {
+  button.danger { border-color: rgba(239, 68, 68, 0.7); color: #fecaca; }
+
+  /* HUD de Partida (Modo 3) */
+  .hud-bar {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 8px 12px;
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: center;
+    gap: 12px;
+  }
+  .base-meter { display: flex; flex-direction: column; gap: 3px; }
+  .base-meter.enemy { align-items: flex-end; }
+  .base-label {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.3px;
+    display: flex;
+    gap: 8px;
+    align-items: center;
+  }
+  .hp-track {
     width: 100%;
-    max-width: 1200px;
+    height: 11px;
+    background: #0d1016;
+    border: 1px solid var(--border);
+    border-radius: 99px;
+    overflow: hidden;
+  }
+  .hp-fill { height: 100%; transition: width 0.12s linear; }
+  .hp-fill.ally { background: linear-gradient(90deg, #16a34a, #4ade80); }
+  .hp-fill.enemy { background: linear-gradient(90deg, #f87171, #dc2626); margin-left: auto; }
+  .hud-center {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 3px;
+    min-width: 165px;
+  }
+  .gold-pill {
+    background: #141720;
+    border: 1px solid rgba(250, 204, 21, 0.45);
+    color: var(--gold);
+    border-radius: 99px;
+    padding: 3px 12px;
+    font-size: 13px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .gold-rate { font-size: 11px; color: #fde68a; font-weight: 500; }
+  .meta-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 11px;
+    color: var(--muted);
+  }
+  .badge {
+    padding: 1px 7px;
+    border-radius: 99px;
+    background: #2b3346;
+    color: var(--text);
+    font-weight: 600;
+  }
+
+  /* Toolbars (Modos 1 e 2) */
+  .toolbar {
     background: var(--panel);
     border: 1px solid var(--border);
     border-radius: 10px;
@@ -98,26 +177,23 @@
     gap: 10px;
     font-size: 13px;
   }
-  .control-group {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 8px;
-  }
   label { color: var(--muted); display: flex; align-items: center; gap: 6px; }
   input[type="range"] { width: 90px; accent-color: var(--accent); }
+
+  /* Palco / Canvas */
   .stage-wrap {
     width: 100%;
-    max-width: 1200px;
+    max-width: 1180px;
     aspect-ratio: 20 / 9;
     background: #000;
     border: 2px solid var(--border);
     border-radius: 10px;
     overflow: hidden;
     position: relative;
-    box-shadow: 0 12px 32px rgba(0,0,0,0.45);
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.5);
+    touch-action: none;
   }
-  canvas {
+  canvas#game {
     width: 100%;
     height: 100%;
     display: block;
@@ -126,56 +202,19 @@
     cursor: grab;
     touch-action: none;
   }
-  canvas:active { cursor: grabbing; }
-  .hud-hint {
-    position: absolute;
-    bottom: 8px;
-    right: 10px;
-    background: rgba(15, 18, 25, 0.72);
-    color: #dbe3f0;
-    font-size: 11px;
-    padding: 4px 8px;
-    border-radius: 5px;
-    pointer-events: none;
-  }
-  .hud-status {
-    position: absolute;
-    top: 8px;
-    left: 10px;
-    background: rgba(15, 18, 25, 0.75);
-    color: #eef1f6;
-    font-size: 12px;
-    padding: 4px 9px;
-    border-radius: 5px;
-    pointer-events: none;
-    display: flex;
-    gap: 12px;
-  }
-  .hidden { display: none !important; }
-  .legend {
-    width: 100%;
-    max-width: 1200px;
-    color: var(--muted);
-    font-size: 12px;
-    display: flex;
-    justify-content: space-between;
-    flex-wrap: wrap;
-    gap: 8px;
-  }
-  .dot {
-    display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 4px;
-  }
+  canvas#game:active { cursor: grabbing; }
+
   .cam-btn {
     position: absolute;
     top: 50%;
     transform: translateY(-50%);
-    width: 40px;
-    height: 54px;
+    width: 38px;
+    height: 52px;
     border-radius: 10px;
     background: rgba(15, 18, 25, 0.58);
     border: 1px solid rgba(255, 255, 255, 0.18);
     color: #eef1f6;
-    font-size: 18px;
+    font-size: 17px;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -183,19 +222,12 @@
     backdrop-filter: blur(4px);
     -webkit-backdrop-filter: blur(4px);
     touch-action: none;
-    z-index: 3;
+    z-index: 4;
   }
   .cam-btn.left { left: 8px; }
   .cam-btn.right { right: 8px; }
   .cam-btn:active { background: rgba(56, 189, 248, 0.35); border-color: var(--accent); transform: translateY(-50%) scale(0.94); }
-  .app-shell {
-    width: 100%;
-    max-width: 1200px;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 10px;
-  }
+
   .fs-btn, .hud-toggle-btn {
     position: absolute;
     top: 8px;
@@ -203,8 +235,8 @@
     height: 34px;
     padding: 0;
     border-radius: 7px;
-    background: rgba(15, 18, 25, 0.68);
-    border: 1px solid rgba(255, 255, 255, 0.18);
+    background: rgba(15, 18, 25, 0.72);
+    border: 1px solid rgba(255, 255, 255, 0.2);
     color: #eef1f6;
     font-size: 15px;
     display: flex;
@@ -212,10 +244,173 @@
     justify-content: center;
     backdrop-filter: blur(4px);
     -webkit-backdrop-filter: blur(4px);
-    z-index: 6;
+    z-index: 8;
   }
   .fs-btn { right: 10px; }
   .hud-toggle-btn { right: 50px; display: none; }
+
+  .hud-status {
+    position: absolute;
+    top: 8px;
+    left: 10px;
+    background: rgba(12, 15, 22, 0.75);
+    color: #eef1f6;
+    font-size: 11px;
+    padding: 4px 9px;
+    border-radius: 5px;
+    pointer-events: none;
+    z-index: 3;
+  }
+  .hud-hint {
+    position: absolute;
+    bottom: 26px;
+    right: 8px;
+    background: rgba(12, 15, 22, 0.72);
+    color: #dbe3f0;
+    font-size: 10px;
+    padding: 3px 7px;
+    border-radius: 5px;
+    pointer-events: none;
+    z-index: 3;
+  }
+
+  /* Overlays do Modo 3 (Dificuldade / Fim de Partida) */
+  .overlay {
+    position: absolute;
+    inset: 0;
+    background: rgba(9, 11, 17, 0.8);
+    backdrop-filter: blur(3px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 12px;
+    z-index: 12;
+  }
+  .card {
+    background: #1a1f2b;
+    border: 1px solid #3d4862;
+    border-radius: 14px;
+    padding: 16px 20px;
+    max-width: 560px;
+    width: 100%;
+    max-height: 100%;
+    overflow-y: auto;
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6);
+  }
+  .card h2 { font-size: 19px; }
+  .card p { font-size: 13px; color: var(--muted); line-height: 1.4; }
+  .diff-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+  }
+  .diff-card {
+    background: #141822;
+    border: 2px solid var(--border);
+    border-radius: 10px;
+    padding: 9px 7px;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    text-align: center;
+  }
+  .diff-card:hover { border-color: #64748b; }
+  .diff-card.selected { border-color: var(--accent); background: rgba(56, 189, 248, 0.12); }
+  .diff-card strong { font-size: 13px; }
+  .diff-card small { font-size: 11px; color: var(--muted); line-height: 1.25; }
+  .stats-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 6px;
+  }
+  .stat-box {
+    background: #131722;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 7px 6px;
+  }
+  .stat-box .v { font-size: 15px; font-weight: 700; color: var(--text); }
+  .stat-box .k { font-size: 10px; color: var(--muted); }
+
+  /* Barra de Comandos (Modo 3) */
+  .command-bar {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 8px 12px;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(110px, 1fr)) auto;
+    gap: 8px;
+    align-items: stretch;
+  }
+  .cmd-btn {
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: center;
+    padding: 7px 10px;
+    text-align: left;
+    min-height: 52px;
+    gap: 2px;
+  }
+  .cmd-btn .top {
+    width: 100%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-weight: 700;
+    font-size: 13px;
+    position: relative;
+    z-index: 2;
+  }
+  .cmd-btn .sub { font-size: 11px; color: var(--muted); position: relative; z-index: 2; }
+  .cmd-btn .cost { color: var(--gold); font-size: 12px; font-weight: 700; }
+  .cmd-btn .cd-overlay {
+    position: absolute;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.58);
+    width: 0%;
+    pointer-events: none;
+    z-index: 1;
+  }
+  .cmd-btn.melee { border-color: rgba(251, 113, 133, 0.6); }
+  .cmd-btn.ranged { border-color: rgba(52, 211, 153, 0.6); }
+  .cmd-btn.tank { border-color: rgba(245, 158, 11, 0.6); }
+  .cmd-btn.upgrade { border-color: rgba(250, 204, 21, 0.55); }
+  .key-cap {
+    display: inline-block;
+    font-size: 10px;
+    padding: 1px 4px;
+    border-radius: 3px;
+    background: rgba(255,255,255,0.1);
+    color: #dbe3f0;
+    margin-right: 4px;
+  }
+  .util-col { display: flex; flex-direction: column; gap: 4px; justify-content: center; }
+  .util-col button { padding: 4px 10px; font-size: 12px; }
+
+  .legend {
+    color: var(--muted);
+    font-size: 11px;
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding: 0 2px;
+  }
+  .dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 4px; }
+  .hidden { display: none !important; }
+
+  /* =====================================================================
+     MODO TELA CHEIA (NATIVO + PSEUDO-FULLSCREEN iOS) COM CONTROLES FLUTUANTES
+     ===================================================================== */
   .app-shell:fullscreen,
   .app-shell:-webkit-full-screen,
   .app-shell.pseudo-fs {
@@ -248,18 +443,17 @@
     align-items: center;
     justify-content: center;
   }
-  .app-shell:fullscreen canvas,
-  .app-shell:-webkit-full-screen canvas,
-  .app-shell.pseudo-fs canvas {
+  .app-shell:fullscreen canvas#game,
+  .app-shell:-webkit-full-screen canvas#game,
+  .app-shell.pseudo-fs canvas#game {
     width: 100%;
     height: 100%;
     object-fit: contain;
   }
   .app-shell:fullscreen .hud-toggle-btn,
   .app-shell:-webkit-full-screen .hud-toggle-btn,
-  .app-shell.pseudo-fs .hud-toggle-btn {
-    display: flex;
-  }
+  .app-shell.pseudo-fs .hud-toggle-btn { display: flex; }
+
   .app-shell:fullscreen header,
   .app-shell:-webkit-full-screen header,
   .app-shell.pseudo-fs header {
@@ -269,87 +463,147 @@
     right: 92px;
     width: auto;
     max-width: none;
-    padding: 5px 8px;
-    gap: 6px;
-    background: rgba(15, 18, 25, 0.72);
+    padding: 4px 7px;
+    gap: 5px;
+    background: rgba(15, 18, 25, 0.74);
     border-color: rgba(255, 255, 255, 0.16);
     backdrop-filter: blur(6px);
     -webkit-backdrop-filter: blur(6px);
-    z-index: 5;
+    z-index: 7;
   }
   .app-shell:fullscreen header .title,
   .app-shell:-webkit-full-screen header .title,
-  .app-shell.pseudo-fs header .title {
-    display: none;
-  }
+  .app-shell.pseudo-fs header .title { display: none; }
   .app-shell:fullscreen header .tabs,
   .app-shell:-webkit-full-screen header .tabs,
-  .app-shell.pseudo-fs header .tabs {
-    width: 100%;
-  }
+  .app-shell.pseudo-fs header .tabs { width: 100%; flex-wrap: nowrap; }
   .app-shell:fullscreen header .tabs button,
   .app-shell:-webkit-full-screen header .tabs button,
   .app-shell.pseudo-fs header .tabs button {
     flex: 1;
-    min-height: 32px;
-    padding: 4px 10px;
+    min-height: 30px;
+    padding: 4px 6px;
     font-size: 12px;
+    white-space: nowrap;
   }
+
+  /* HUD de Partida flutuante no topo (abaixo das abas) em tela cheia */
+  .app-shell:fullscreen .hud-bar,
+  .app-shell:-webkit-full-screen .hud-bar,
+  .app-shell.pseudo-fs .hud-bar {
+    position: absolute;
+    top: 50px;
+    left: 10px;
+    right: 10px;
+    width: auto;
+    max-width: none;
+    padding: 5px 10px;
+    gap: 8px;
+    grid-template-columns: 1fr auto 1fr;
+    background: rgba(15, 18, 25, 0.72);
+    border-color: rgba(255, 255, 255, 0.15);
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+    z-index: 6;
+  }
+  .app-shell:fullscreen .hud-center,
+  .app-shell:-webkit-full-screen .hud-center,
+  .app-shell.pseudo-fs .hud-center {
+    grid-column: auto;
+    order: 0;
+    min-width: 135px;
+  }
+  .app-shell:fullscreen .gold-pill,
+  .app-shell:-webkit-full-screen .gold-pill,
+  .app-shell.pseudo-fs .gold-pill { padding: 2px 9px; font-size: 12px; }
+  .app-shell:fullscreen .hp-track,
+  .app-shell:-webkit-full-screen .hp-track,
+  .app-shell.pseudo-fs .hp-track { height: 8px; }
+
+  /* Toolbars e Command Bar flutuantes na base em tela cheia */
   .app-shell:fullscreen .toolbar,
   .app-shell:-webkit-full-screen .toolbar,
-  .app-shell.pseudo-fs .toolbar {
+  .app-shell.pseudo-fs .toolbar,
+  .app-shell:fullscreen .command-bar,
+  .app-shell:-webkit-full-screen .command-bar,
+  .app-shell.pseudo-fs .command-bar {
     position: absolute;
     bottom: 8px;
     left: 10px;
     right: 10px;
     width: auto;
     max-width: none;
-    padding: 6px 10px;
+    padding: 6px 8px;
     gap: 6px;
-    background: rgba(15, 18, 25, 0.76);
+    background: rgba(15, 18, 25, 0.78);
     border-color: rgba(255, 255, 255, 0.16);
     backdrop-filter: blur(6px);
     -webkit-backdrop-filter: blur(6px);
-    z-index: 5;
-    max-height: 38vh;
+    z-index: 7;
+    max-height: 36vh;
     overflow-y: auto;
   }
+  .app-shell:fullscreen .command-bar,
+  .app-shell:-webkit-full-screen .command-bar,
+  .app-shell.pseudo-fs .command-bar {
+    grid-template-columns: repeat(4, minmax(84px, 1fr)) auto;
+  }
+  .app-shell:fullscreen .cmd-btn,
+  .app-shell:-webkit-full-screen .cmd-btn,
+  .app-shell.pseudo-fs .cmd-btn {
+    min-height: 40px;
+    padding: 4px 7px;
+  }
+  .app-shell:fullscreen .cmd-btn .sub,
+  .app-shell:-webkit-full-screen .cmd-btn .sub,
+  .app-shell.pseudo-fs .cmd-btn .sub { display: none; }
+  .app-shell:fullscreen .cmd-btn .top,
+  .app-shell:-webkit-full-screen .cmd-btn .top,
+  .app-shell.pseudo-fs .cmd-btn .top { font-size: 12px; }
+  .app-shell:fullscreen .util-col,
+  .app-shell:-webkit-full-screen .util-col,
+  .app-shell.pseudo-fs .util-col {
+    grid-column: auto;
+    flex-direction: row;
+    align-items: center;
+  }
+  .app-shell:fullscreen .util-col button,
+  .app-shell:-webkit-full-screen .util-col button,
+  .app-shell.pseudo-fs .util-col button { padding: 5px 8px; font-size: 11px; min-height: 34px; }
   .app-shell:fullscreen .toolbar button,
   .app-shell:-webkit-full-screen .toolbar button,
-  .app-shell.pseudo-fs .toolbar button {
-    min-height: 32px;
-    padding: 4px 9px;
-    font-size: 12px;
-  }
+  .app-shell.pseudo-fs .toolbar button { min-height: 32px; padding: 4px 9px; font-size: 12px; }
+
   .app-shell:fullscreen .hud-status,
   .app-shell:-webkit-full-screen .hud-status,
-  .app-shell.pseudo-fs .hud-status {
-    top: 54px;
-    left: 10px;
-    font-size: 11px;
-  }
+  .app-shell.pseudo-fs .hud-status { top: 52px; left: 10px; font-size: 11px; }
   .app-shell:fullscreen .hud-hint,
   .app-shell:-webkit-full-screen .hud-hint,
-  .app-shell.pseudo-fs .hud-hint {
-    display: none;
-  }
+  .app-shell.pseudo-fs .hud-hint { display: none; }
+
   .app-shell.hud-collapsed header,
+  .app-shell.hud-collapsed .hud-bar,
   .app-shell.hud-collapsed .toolbar,
-  .app-shell.hud-collapsed .hud-status {
-    display: none !important;
-  }
-  @media (max-width: 768px) {
-    body { padding: 8px; gap: 8px; }
-    header { padding: 8px 10px; gap: 8px; }
+  .app-shell.hud-collapsed .command-bar,
+  .app-shell.hud-collapsed .hud-status { display: none !important; }
+
+  /* =====================================================================
+     RESPONSIVIDADE MOBILE
+     ===================================================================== */
+  @media (max-width: 780px) {
+    body { padding: 8px; gap: 6px; }
+    header { padding: 8px 10px; gap: 6px; }
     .title h1 { font-size: 14px; }
     .title span { display: none; }
     .tabs { width: 100%; }
-    .tabs button { flex: 1; min-height: 40px; font-size: 14px; }
-    .toolbar { padding: 8px 10px; gap: 8px; }
+    .tabs button { flex: 1 1 auto; min-height: 38px; font-size: 12px; padding: 6px 8px; }
+    .hud-bar { grid-template-columns: 1fr 1fr; padding: 7px 10px; gap: 6px; }
+    .hud-center { grid-column: 1 / -1; order: -1; }
+    .toolbar { padding: 8px 10px; gap: 6px; }
     .control-group { width: 100%; justify-content: flex-start; gap: 6px; }
-    .toolbar button { min-height: 38px; padding: 6px 11px; font-size: 13px; flex: 1 1 auto; }
-    label { font-size: 12px; flex: 1 1 130px; justify-content: space-between; }
-    input[type="range"] { width: 105px; height: 28px; }
+    .toolbar button { min-height: 38px; padding: 6px 10px; font-size: 12px; flex: 1 1 auto; }
+    label { font-size: 12px; flex: 1 1 125px; justify-content: space-between; }
+    input[type="range"] { width: 100px; height: 28px; }
     .stage-wrap {
       width: calc(100% + 16px);
       margin-left: -8px;
@@ -358,102 +612,307 @@
       border-left: none;
       border-right: none;
     }
-    .hud-status { font-size: 11px; padding: 3px 7px; max-width: calc(100% - 58px); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .hud-hint { font-size: 10px; bottom: 6px; right: 8px; }
-    .cam-btn { width: 36px; height: 48px; font-size: 16px; }
-    .legend { font-size: 11px; }
+    .command-bar { grid-template-columns: repeat(2, 1fr); padding: 8px; gap: 6px; }
+    .cmd-btn { min-height: 48px; padding: 6px 8px; }
+    .key-cap { display: none; }
+    .util-col { grid-column: 1 / -1; flex-direction: row; }
+    .util-col button { flex: 1; min-height: 36px; }
+    .diff-grid { grid-template-columns: 1fr; }
+    .stats-grid { grid-template-columns: repeat(2, 1fr); }
+    .cam-btn { width: 34px; height: 46px; font-size: 15px; }
+    .hud-hint { display: none; }
+    .legend { font-size: 10px; }
+
+    /* Em tela cheia no retrato mobile, command-bar em 2x2 compacto */
+    .app-shell:fullscreen .command-bar,
+    .app-shell:-webkit-full-screen .command-bar,
+    .app-shell.pseudo-fs .command-bar {
+      grid-template-columns: repeat(2, 1fr);
+    }
+    .app-shell:fullscreen .util-col,
+    .app-shell:-webkit-full-screen .util-col,
+    .app-shell.pseudo-fs .util-col {
+      grid-column: 1 / -1;
+    }
   }
   @media (max-height: 500px) and (orientation: landscape) {
-    body { padding: 4px 8px; gap: 6px; }
-    header, .toolbar { padding: 5px 10px; }
-    .title span, .legend { display: none; }
-    .stage-wrap { max-height: calc(100dvh - 108px); width: auto; max-width: 100%; }
+    .app-shell:fullscreen .command-bar,
+    .app-shell:-webkit-full-screen .command-bar,
+    .app-shell.pseudo-fs .command-bar {
+      grid-template-columns: repeat(4, minmax(84px, 1fr)) auto;
+    }
+    .app-shell:fullscreen .util-col,
+    .app-shell:-webkit-full-screen .util-col,
+    .app-shell.pseudo-fs .util-col {
+      grid-column: auto;
+    }
+    .app-shell:fullscreen .hud-bar,
+    .app-shell:-webkit-full-screen .hud-bar,
+    .app-shell.pseudo-fs .hud-bar {
+      top: 46px;
+      padding: 3px 8px;
+    }
+    .app-shell:fullscreen .card,
+    .app-shell:-webkit-full-screen .card,
+    .app-shell.pseudo-fs .card {
+      padding: 10px 14px;
+      gap: 6px;
+    }
+    .app-shell:fullscreen .diff-grid,
+    .app-shell:-webkit-full-screen .diff-grid,
+    .app-shell.pseudo-fs .diff-grid {
+      grid-template-columns: repeat(3, 1fr);
+    }
   }
 </style>
 </head>
 <body>
 <div class="app-shell" id="appShell">
-<header>
-  <div class="title">
-    <h1>CAOS Brasil — Mapa 1: Rio de Janeiro</h1>
-    <span>Sprites PixelLab 64×64 (frames 84×84)</span>
-  </div>
-  <div class="tabs">
-    <button id="btnModeInspect" class="active">1. Inspeção</button>
-    <button id="btnModeCombat">2. Combate Demo</button>
-  </div>
-</header>
+  <header>
+    <div class="title">
+      <h1>CAOS Brasil — Mapa 1: Rio de Janeiro</h1>
+      <span>Sprites PixelLab • Sandbox + Demo Jogável v1</span>
+    </div>
+    <div class="tabs">
+      <button id="btnModeInspect" class="active">1. Inspeção</button>
+      <button id="btnModeCombat">2. Combate Demo</button>
+      <button id="btnModeGame">3. Jogar — Mapa RJ</button>
+    </div>
+  </header>
 
-<div class="toolbar" id="inspectBar">
-  <div class="control-group">
-    <span style="color:var(--muted)">Animação:</span>
-    <button data-anim="idle" class="anim-btn active">Idle</button>
-    <button data-anim="walk" class="anim-btn">Walk</button>
-    <button data-anim="attack" class="anim-btn">Attack</button>
+  <!-- HUD de Partida (Modo 3) -->
+  <div class="hud-bar hidden" id="gameHud">
+    <div class="base-meter ally">
+      <div class="base-label" style="color:var(--ally)">
+        <span>QG ALIADO</span>
+        <span id="allyHpText">1000 / 1000</span>
+      </div>
+      <div class="hp-track"><div class="hp-fill ally" id="allyHpFill" style="width:100%"></div></div>
+    </div>
+    <div class="hud-center">
+      <div class="gold-pill">
+        <span>🪙 <span id="goldText">120</span> / <span id="goldMaxText">500</span></span>
+        <span class="gold-rate" id="goldRateText">(+15/s)</span>
+      </div>
+      <div class="meta-row">
+        <span class="badge" id="diffBadge">Intermediário</span>
+        <span id="clockText">00:00</span>
+        <span id="unitCountText">0×0</span>
+      </div>
+    </div>
+    <div class="base-meter enemy">
+      <div class="base-label" style="color:var(--enemy)">
+        <span id="enemyHpText">1200 / 1200</span>
+        <span>QG INIMIGO</span>
+      </div>
+      <div class="hp-track"><div class="hp-fill enemy" id="enemyHpFill" style="width:100%"></div></div>
+    </div>
   </div>
-  <div class="control-group">
-    <button id="btnFlip">Direção: Direita →</button>
-    <label>FPS: <input type="range" id="fpsSlider" min="4" max="20" value="10" /><span id="fpsVal">10</span></label>
-    <label>Escala: <input type="range" id="scaleSlider" min="1" max="3" step="0.5" value="1.5" /><span id="scaleVal">1.5×</span></label>
-  </div>
-</div>
 
-<div class="toolbar hidden" id="combatBar">
-  <div class="control-group">
-    <span style="color:var(--ally);font-weight:600">Aliados (←):</span>
-    <button class="spawn-tank" id="spawnAllyTank">+ Tank</button>
-    <button class="spawn-melee" id="spawnAllyMelee">+ Guerreiro</button>
-    <button class="spawn-ranged" id="spawnAllyRanged">+ Arqueiro</button>
+  <!-- Toolbar Modo 1: Inspeção -->
+  <div class="toolbar" id="inspectBar">
+    <div class="control-group">
+      <span style="color:var(--muted)">Animação:</span>
+      <button data-anim="idle" class="anim-btn active">Idle</button>
+      <button data-anim="walk" class="anim-btn">Walk</button>
+      <button data-anim="attack" class="anim-btn">Attack</button>
+    </div>
+    <div class="control-group">
+      <button id="btnFlip">Direção: Direita →</button>
+      <label>FPS: <input type="range" id="fpsSlider" min="4" max="20" value="10" /><span id="fpsVal">10</span></label>
+      <label>Escala: <input type="range" id="scaleSlider" min="1" max="3" step="0.5" value="1.5" /><span id="scaleVal">1.5×</span></label>
+    </div>
   </div>
-  <div class="control-group">
-    <span style="color:var(--enemy);font-weight:600">Inimigos (→):</span>
-    <button class="spawn-tank" id="spawnEnemyTank">+ Tank</button>
-    <button class="spawn-melee" id="spawnEnemyMelee">+ Guerreiro</button>
-    <button class="spawn-ranged" id="spawnEnemyRanged">+ Arqueiro</button>
-  </div>
-  <div class="control-group">
-    <button id="btnAutoWave" class="active">Auto-ondas: ON</button>
-    <button id="btnClear" class="danger">Limpar</button>
-  </div>
-</div>
 
-<div class="stage-wrap" id="stageWrap">
-  <canvas id="game" width="800" height="360"></canvas>
-  <button class="cam-btn left" id="btnCamLeft" aria-label="Mover câmera para a esquerda">◀</button>
-  <button class="cam-btn right" id="btnCamRight" aria-label="Mover câmera para a direita">▶</button>
-  <button class="hud-toggle-btn" id="btnToggleHud" title="Mostrar/ocultar controles" aria-label="Mostrar ou ocultar controles">⚙</button>
-  <button class="fs-btn" id="btnFullscreen" title="Tela cheia" aria-label="Alternar tela cheia">⛶</button>
-  <div class="hud-status" id="hudStatus">Carregando sprites...</div>
-  <div class="hud-hint">Arraste o mapa, use ◀/▶ ou A/D • 20:9</div>
-</div>
+  <!-- Toolbar Modo 2: Combate Demo (Sandbox) -->
+  <div class="toolbar hidden" id="combatBar">
+    <div class="control-group">
+      <span style="color:var(--ally);font-weight:600">Aliados (←):</span>
+      <button class="spawn-tank" id="spawnAllyTank">+ Tank</button>
+      <button class="spawn-melee" id="spawnAllyMelee">+ Guerreiro</button>
+      <button class="spawn-ranged" id="spawnAllyRanged">+ Arqueiro</button>
+    </div>
+    <div class="control-group">
+      <span style="color:var(--enemy);font-weight:600">Inimigos (→):</span>
+      <button class="spawn-tank" id="spawnEnemyTank">+ Tank</button>
+      <button class="spawn-melee" id="spawnEnemyMelee">+ Guerreiro</button>
+      <button class="spawn-ranged" id="spawnEnemyRanged">+ Arqueiro</button>
+    </div>
+    <div class="control-group">
+      <button id="btnAutoWave" class="active">Auto-ondas: ON</button>
+      <button id="btnClear" class="danger">Limpar</button>
+    </div>
+  </div>
+
+  <!-- Área do Jogo / Canvas -->
+  <div class="stage-wrap" id="stageWrap">
+    <canvas id="game" width="800" height="360"></canvas>
+    <button class="cam-btn left" id="btnCamLeft" aria-label="Mover câmera para a esquerda">◀</button>
+    <button class="cam-btn right" id="btnCamRight" aria-label="Mover câmera para a direita">▶</button>
+    <button class="hud-toggle-btn" id="btnToggleHud" title="Mostrar/ocultar controles" aria-label="Mostrar ou ocultar controles">⚙</button>
+    <button class="fs-btn" id="btnFullscreen" title="Tela cheia" aria-label="Alternar tela cheia">⛶</button>
+    <div class="hud-status" id="hudStatus">Carregando sprites...</div>
+    <div class="hud-hint" id="hudHint">Arraste o mapa, use ◀/▶ ou A/D • 20:9</div>
+
+    <!-- Overlay Inicial do Modo 3 (Escolha de Dificuldade) -->
+    <div class="overlay hidden" id="startOverlay">
+      <div class="card">
+        <h2>Batalha no Rio de Janeiro</h2>
+        <p>Gerencie seu ouro, evolua sua renda e envie tropas para destruir o <strong>QG Inimigo</strong> antes que derrubem o seu.</p>
+        <div class="diff-grid" id="diffGrid">
+          <div class="diff-card" data-diff="facil">
+            <strong style="color:#4ade80">Fácil</strong>
+            <small>Ouro inicial alto<br>Ondas lentas<br>QG inimigo: 800 HP</small>
+          </div>
+          <div class="diff-card selected" data-diff="medio">
+            <strong style="color:#38bdf8">Intermediário</strong>
+            <small>Economia padrão<br>Duplas ocasionais<br>QG inimigo: 1200 HP</small>
+          </div>
+          <div class="diff-card" data-diff="dificil">
+            <strong style="color:#f87171">Difícil</strong>
+            <small>Ondas rápidas<br>IA agressiva<br>QG inimigo: 1600 HP</small>
+          </div>
+        </div>
+        <div style="display:flex;justify-content:center;gap:10px;margin-top:2px;">
+          <button class="primary" id="btnStart">Iniciar Batalha</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Overlay Fim de Partida do Modo 3 -->
+    <div class="overlay hidden" id="endOverlay">
+      <div class="card">
+        <h2 id="endTitle">VITÓRIA!</h2>
+        <p id="endSubtitle">O QG inimigo foi destruído.</p>
+        <div class="stats-grid">
+          <div class="stat-box"><div class="v" id="stDiff">—</div><div class="k">DIFICULDADE</div></div>
+          <div class="stat-box"><div class="v" id="stTime">00:00</div><div class="k">TEMPO</div></div>
+          <div class="stat-box"><div class="v" id="stSpawned">0</div><div class="k">ALIADOS</div></div>
+          <div class="stat-box"><div class="v" id="stKills">0</div><div class="k">ABATES</div></div>
+        </div>
+        <div style="display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin-top:2px;">
+          <button class="primary" id="btnRetry">Jogar Novamente</button>
+          <button id="btnChangeDiff">Trocar Dificuldade</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Barra de Comandos (Modo 3) -->
+  <div class="command-bar hidden" id="commandBar">
+    <button class="cmd-btn melee" id="btnSpawnMelee">
+      <div class="cd-overlay" id="cdMelee"></div>
+      <div class="top"><span><span class="key-cap">1</span>Guerreiro</span><span class="cost">50</span></div>
+      <div class="sub">Melee rápido • HP 115</div>
+    </button>
+    <button class="cmd-btn ranged" id="btnSpawnRanged">
+      <div class="cd-overlay" id="cdRanged"></div>
+      <div class="top"><span><span class="key-cap">2</span>Arqueiro</span><span class="cost">75</span></div>
+      <div class="sub">Longo alcance • HP 75</div>
+    </button>
+    <button class="cmd-btn tank" id="btnSpawnTank">
+      <div class="cd-overlay" id="cdTank"></div>
+      <div class="top"><span><span class="key-cap">3</span>Tank</span><span class="cost">110</span></div>
+      <div class="sub">Linha de frente • HP 260</div>
+    </button>
+    <button class="cmd-btn upgrade" id="btnUpgradeGold">
+      <div class="top"><span><span class="key-cap">U</span>Renda <span id="upLvText">Nv.1</span></span><span class="cost" id="upCostText">120</span></div>
+      <div class="sub" id="upSubText">+6/s ao evoluir</div>
+    </button>
+    <div class="util-col">
+      <button id="btnFollow">Seguir Frente</button>
+      <button id="btnPause">Pausar</button>
+      <button id="btnReset" class="danger">Reiniciar</button>
+    </div>
+  </div>
 </div>
 
 <div class="legend">
-  <div>
+  <div id="legendLeft">
     <span class="dot" style="background:var(--ally)"></span>Equipe Esquerda
     &nbsp;&nbsp;
     <span class="dot" style="background:var(--enemy)"></span>Equipe Direita (espelhada)
   </div>
-  <div id="loadInfo">0/10 assets carregados</div>
+  <div id="loadInfo">0/12 assets carregados</div>
 </div>
 
 <script>
 (() => {
+  // =========================================================================
+  // CAMINHOS CENTRALIZADOS (assets locais em /caos-demo/assets/)
+  // =========================================================================
+  const PATHS = {
+    map: './assets/mapa_rio.jpg',
+    allyBase: './assets/QG_Patriotas_Na_Esquerda.png',
+    enemyBase: './assets/QG_Militantes_Na_Direita.png',
+    characters: {
+      guerreiro_rj: './assets/guerreiro_rj',
+      arqueiro_rj:  './assets/arqueiro_rj',
+      tanque_rj:    './assets/tanque_rj',
+    }
+  };
+
+  // =========================================================================
+  // CONFIGURAÇÃO DO MUNDO, BASES, DIFICULDADES E CLASSES
+  // =========================================================================
   const canvas = document.getElementById('game');
   const ctx = canvas.getContext('2d');
   ctx.imageSmoothingEnabled = false;
 
-  const VW = 800, VH = 360; // 20:9 lógico
-  const MAP_PATH = './assets/mapa_rio.jpg';
+  const VW = 800, VH = 360;   // Viewport lógico 20:9
+  const WORLD_W = 2050;       // 2 segmentos espelhados de 1025px (emenda contínua)
+  const HALF_WORLD = 1025;
+  const GROUND_Y = 296;
 
-  // Definição das 3 classes (ajustado para frames 84x84 exportados do PixelLab)
+  const MINI = { x: 180, y: VH - 20, w: 440, h: 12 };
+
+  const BASE_CFG = {
+    ally:  { x: 110,  hitX: 165,  spawnX: 175,  w: 110, h: 110 },
+    enemy: { x: 1940, hitX: 1885, spawnX: 1875, w: 110, h: 110 },
+  };
+
+  const DIFFICULTIES = {
+    facil: {
+      label: 'Fácil',
+      allyBaseHp: 1000, enemyBaseHp: 800,
+      startGold: 140, baseIncome: 18,
+      enemySpawnInterval: 4.8,
+      enemyDmgMult: 0.85, enemyHpMult: 0.90,
+      tankChance: 0.15, waveEscalation: 0.08,
+      pairChance: 0.0
+    },
+    medio: {
+      label: 'Intermediário',
+      allyBaseHp: 1000, enemyBaseHp: 1200,
+      startGold: 120, baseIncome: 15,
+      enemySpawnInterval: 3.6,
+      enemyDmgMult: 1.00, enemyHpMult: 1.00,
+      tankChance: 0.25, waveEscalation: 0.14,
+      pairChance: 0.18
+    },
+    dificil: {
+      label: 'Difícil',
+      allyBaseHp: 1000, enemyBaseHp: 1600,
+      startGold: 110, baseIncome: 14,
+      enemySpawnInterval: 2.7,
+      enemyDmgMult: 1.15, enemyHpMult: 1.12,
+      tankChance: 0.32, waveEscalation: 0.22,
+      pairChance: 0.30
+    }
+  };
+
+  const INCOME_UPGRADES = [
+    { level: 1, bonusRate: 0, maxGold: 500, nextCost: 120, nextBonus: 6 },
+    { level: 2, bonusRate: 6, maxGold: 550, nextCost: 220, nextBonus: 8 },
+    { level: 3, bonusRate: 14, maxGold: 650, nextCost: null, nextBonus: 0 }
+  ];
+
   const CLASSES = {
     guerreiro_rj: {
       label: 'Guerreiro',
-      folder: './assets/guerreiro_rj',
-      hp: 110, dmg: 18, range: 44, speed: 52, cooldown: 0.95,
-      color: '#e11d48',
-      footOffset: 12, // distância exata do pé até o fundo do frame 84x84
+      cost: 50, cooldown: 1.6, reward: 15,
+      hp: 115, dmg: 18, range: 46, speed: 56, atkCooldown: 0.92,
+      color: '#fb7185', footOffset: 12, ranged: false,
       anims: {
         idle:   { file: 'idle.png',   frames: 8, seq: [0,1,2,3,4,5,6,7], fps: 7 },
         walk:   { file: 'walk.png',   frames: 8, seq: [0,1,2,3,4,5,6,7], fps: 10 },
@@ -462,23 +921,20 @@
     },
     arqueiro_rj: {
       label: 'Arqueiro',
-      folder: './assets/arqueiro_rj',
-      hp: 75, dmg: 14, range: 215, speed: 46, cooldown: 1.35,
-      color: '#10b981',
-      footOffset: 13,
-      ranged: true,
+      cost: 75, cooldown: 2.2, reward: 18,
+      hp: 75, dmg: 15, range: 220, speed: 48, atkCooldown: 1.32,
+      color: '#34d399', footOffset: 13, ranged: true,
       anims: {
-        idle:   { file: 'idle.png',   frames: 8, seq: [0,1,3,4,5,6,7],   fps: 7 }, // pula frame 2 (flicker na viseira)
-        walk:   { file: 'walk.png',   frames: 8, seq: [0,1,2,3,4,5,6,7], fps: 10 },
+        idle:   { file: 'idle.png',   frames: 8, seq: [0,1,3,4,5,6,7],     fps: 7 },
+        walk:   { file: 'walk.png',   frames: 8, seq: [0,1,2,3,4,5,6,7],   fps: 10 },
         attack: { file: 'attack.png', frames: 9, seq: [0,1,2,3,4,5,6,7,8], fps: 12, hitStep: 7 },
       }
     },
     tanque_rj: {
       label: 'Tank',
-      folder: './assets/tanque_rj',
-      hp: 240, dmg: 15, range: 46, speed: 34, cooldown: 1.25,
-      color: '#f59e0b',
-      footOffset: 13,
+      cost: 110, cooldown: 3.6, reward: 30,
+      hp: 260, dmg: 14, range: 48, speed: 35, atkCooldown: 1.22,
+      color: '#f59e0b', footOffset: 13, ranged: false,
       anims: {
         idle:   { file: 'idle.png',   frames: 8, seq: [0,1,2,3,4,5,6,7], fps: 6 },
         walk:   { file: 'walk.png',   frames: 8, seq: [0,1,2,3,4,5,6,7], fps: 8 },
@@ -487,117 +943,125 @@
     }
   };
 
-  const assets = { map: null, sheets: {} };
-  let loaded = 0, totalAssets = 1;
+  // =========================================================================
+  // CARREGAMENTO DE ASSETS
+  // =========================================================================
+  const assets = { map: null, allyBase: null, enemyBase: null, sheets: {} };
+  let loaded = 0;
+  let totalAssets = 3;
   Object.values(CLASSES).forEach(c => totalAssets += Object.keys(c.anims).length);
 
   function loadImg(src, onOk) {
     const img = new Image();
     img.onload = () => {
       loaded++;
-      document.getElementById('loadInfo').textContent = `${loaded}/${totalAssets} assets carregados`;
+      el('loadInfo').textContent = `${loaded}/${totalAssets} assets carregados`;
       onOk(img);
     };
     img.onerror = () => {
-      document.getElementById('loadInfo').textContent = `Erro ao carregar: ${src}`;
+      el('loadInfo').textContent = `Erro ao carregar: ${src}`;
     };
     img.src = src;
   }
 
-  let worldW = 1024;
-  loadImg(MAP_PATH, img => {
-    assets.map = img;
-    worldW = Math.round(img.width * (VH / img.height));
-    camX = Math.max(0, (worldW - VW) / 2);
-  });
+  const el = id => document.getElementById(id);
 
+  loadImg(PATHS.map, img => assets.map = img);
+  loadImg(PATHS.allyBase, img => assets.allyBase = img);
+  loadImg(PATHS.enemyBase, img => assets.enemyBase = img);
   for (const [id, cls] of Object.entries(CLASSES)) {
     assets.sheets[id] = {};
     for (const [animName, cfg] of Object.entries(cls.anims)) {
-      loadImg(`${cls.folder}/${cfg.file}`, img => {
+      loadImg(`${PATHS.characters[id]}/${cfg.file}`, img => {
         assets.sheets[id][animName] = {
-          img,
-          fw: img.width / cfg.frames,
-          fh: img.height,
-          frames: cfg.frames
+          img, fw: img.width / cfg.frames, fh: img.height, frames: cfg.frames
         };
       });
     }
   }
 
-  // Estado da interface
-  let mode = 'inspect'; // 'inspect' | 'combat'
+  // =========================================================================
+  // ESTADOS DOS 3 MODOS (INDEPENDENTES)
+  // =========================================================================
+  let appMode = 'inspect';        // 'inspect' | 'combat' | 'game'
+
+  // Modo 1: Inspeção
   let inspectAnim = 'idle';
   let inspectFlip = false;
   let inspectFps = 10;
   let inspectScale = 1.5;
-  let autoWave = true;
+  let inspectTimer = 0;
 
-  // Câmera horizontal (com inércia no toque e botões de pan)
-  let camX = 110;
+  // Modo 2: Combate Demo (Sandbox)
+  let autoWave = true;
+  let waveTimer = 0;
+  let combatUnits = [];
+  let combatProjectiles = [];
+  let combatParticles = [];
+
+  // Modo 3: Jogar — Mapa RJ (Tug-of-war)
+  let matchState = 'menu';        // 'menu' | 'playing' | 'paused' | 'victory' | 'defeat'
+  let selectedDiff = 'medio';
+  let diff = DIFFICULTIES[selectedDiff];
+  let gold = 120;
+  let incomeLevel = 1;
+  let elapsed = 0;
+  let allyBaseHp = 1000, allyBaseMaxHp = 1000, allyBaseFlash = 0;
+  let enemyBaseHp = 1200, enemyBaseMaxHp = 1200, enemyBaseFlash = 0;
+  let spawnCds = { guerreiro_rj: 0, arqueiro_rj: 0, tanque_rj: 0 };
+  let enemySpawnTimer = 1.6;
+  let smokeTimer = 0;
+  let units = [];
+  let projectiles = [];
+  let particles = [];
+  let floatingTexts = [];
+  let stats = { spawned: 0, kills: 0 };
+  let followFront = false;
+
+  let nextUid = 1;
+
+  // Câmera compartilhada (com inércia no toque e botões de pan)
+  let camX = 112;
   let camVelX = 0;
   let camPanDir = 0;
   const keys = {};
   let dragging = false, dragStartX = 0, camStartX = 0, lastDragX = 0, lastDragTime = 0;
 
-  window.addEventListener('keydown', e => { keys[e.key.toLowerCase()] = true; });
-  window.addEventListener('keyup', e => { keys[e.key.toLowerCase()] = false; });
-  canvas.addEventListener('mousedown', e => {
-    dragging = true; camVelX = 0;
-    dragStartX = lastDragX = e.clientX;
-    camStartX = camX;
-    lastDragTime = performance.now();
-  });
-  window.addEventListener('mouseup', () => { dragging = false; });
-  window.addEventListener('mousemove', e => {
-    if (!dragging) return;
-    const scaleX = VW / Math.max(1, canvas.getBoundingClientRect().width);
-    const dx = (e.clientX - dragStartX) * scaleX;
-    camX = clampCam(camStartX - dx);
-  });
-  canvas.addEventListener('touchstart', e => {
-    if (e.touches.length !== 1) return;
-    e.preventDefault();
-    dragging = true; camVelX = 0;
-    dragStartX = lastDragX = e.touches[0].clientX;
-    camStartX = camX;
-    lastDragTime = performance.now();
-  }, { passive: false });
-  canvas.addEventListener('touchmove', e => {
-    if (!dragging || e.touches.length !== 1) return;
-    e.preventDefault();
-    const nowT = performance.now();
-    const curX = e.touches[0].clientX;
-    const scaleX = VW / Math.max(1, canvas.getBoundingClientRect().width);
-    const dx = (curX - dragStartX) * scaleX;
-    camX = clampCam(camStartX - dx);
-    const stepDt = Math.max(0.008, (nowT - lastDragTime) / 1000);
-    camVelX = -((curX - lastDragX) * scaleX) / stepDt;
-    lastDragX = curX;
-    lastDragTime = nowT;
-  }, { passive: false });
-  canvas.addEventListener('touchend', () => {
-    dragging = false;
-    if (performance.now() - lastDragTime > 90) camVelX = 0;
-  });
-  canvas.addEventListener('touchcancel', () => { dragging = false; camVelX = 0; });
+  // =========================================================================
+  // REFERÊNCIAS DE UI & TELA CHEIA
+  // =========================================================================
+  const appShell = el('appShell');
+  const startOverlay = el('startOverlay');
+  const endOverlay = el('endOverlay');
+  const gameHud = el('gameHud');
+  const commandBar = el('commandBar');
+  const inspectBar = el('inspectBar');
+  const combatBar = el('combatBar');
+  const hudStatus = el('hudStatus');
+  const hudHint = el('hudHint');
+  const legendLeft = el('legendLeft');
+  const btnFs = el('btnFullscreen');
+  const btnToggleHud = el('btnToggleHud');
 
-  function bindPanBtn(el, dir) {
-    const start = (e) => { e.preventDefault(); camVelX = 0; camPanDir = dir; };
-    const stop = () => { if (camPanDir === dir) camPanDir = 0; };
-    el.addEventListener('pointerdown', start);
-    el.addEventListener('pointerup', stop);
-    el.addEventListener('pointercancel', stop);
-    el.addEventListener('pointerleave', stop);
+  function clampCam(x) {
+    return Math.max(0, Math.min(WORLD_W - VW, x));
   }
-  bindPanBtn(document.getElementById('btnCamLeft'), -1);
-  bindPanBtn(document.getElementById('btnCamRight'), 1);
 
-  const appShell = document.getElementById('appShell');
-  const btnFs = document.getElementById('btnFullscreen');
-  const btnToggleHud = document.getElementById('btnToggleHud');
+  function formatTime(sec) {
+    const s = Math.max(0, Math.floor(sec));
+    return `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;
+  }
+
+  function currentIncomeRate() {
+    return diff.baseIncome + INCOME_UPGRADES[incomeLevel - 1].bonusRate;
+  }
+
+  function currentMaxGold() {
+    return INCOME_UPGRADES[incomeLevel - 1].maxGold;
+  }
+
+  // Tela cheia (nativo + fallback pseudo-fullscreen iOS)
   const nativeFsSupported = Boolean(appShell.requestFullscreen || appShell.webkitRequestFullscreen);
-
   function syncFsUi() {
     const isFs = Boolean(
       document.fullscreenElement ||
@@ -608,7 +1072,6 @@
     btnFs.title = isFs ? 'Sair da tela cheia' : 'Tela cheia';
     if (!isFs) appShell.classList.remove('hud-collapsed');
   }
-
   btnFs.onclick = async () => {
     const isNativeFs = Boolean(document.fullscreenElement || document.webkitFullscreenElement);
     if (isNativeFs) {
@@ -634,40 +1097,55 @@
     }
     syncFsUi();
   };
-
-  btnToggleHud.onclick = () => {
-    appShell.classList.toggle('hud-collapsed');
-  };
-
+  btnToggleHud.onclick = () => appShell.classList.toggle('hud-collapsed');
   document.addEventListener('fullscreenchange', syncFsUi);
   document.addEventListener('webkitfullscreenchange', syncFsUi);
 
-  function clampCam(x) {
-    return Math.max(0, Math.min(Math.max(0, worldW - VW), x));
+  // =========================================================================
+  // TROCA DE MODOS (1. INSPEÇÃO | 2. COMBATE DEMO | 3. JOGAR — MAPA RJ)
+  // =========================================================================
+  function setMode(next) {
+    if (appMode === 'game' && next !== 'game' && matchState === 'playing') {
+      matchState = 'paused';
+      el('btnPause').textContent = 'Retomar';
+    }
+    appMode = next;
+    el('btnModeInspect').classList.toggle('active', next === 'inspect');
+    el('btnModeCombat').classList.toggle('active', next === 'combat');
+    el('btnModeGame').classList.toggle('active', next === 'game');
+
+    inspectBar.classList.toggle('hidden', next !== 'inspect');
+    combatBar.classList.toggle('hidden', next !== 'combat');
+    gameHud.classList.toggle('hidden', next !== 'game');
+    commandBar.classList.toggle('hidden', next !== 'game');
+    hudStatus.classList.toggle('hidden', next === 'game');
+
+    startOverlay.classList.add('hidden');
+    endOverlay.classList.add('hidden');
+
+    if (next === 'combat') {
+      if (combatUnits.length === 0) spawnInitialCombatWave();
+      hudHint.textContent = 'Arraste o mapa, use ◀/▶ ou A/D • 20:9';
+      legendLeft.innerHTML = '<span class="dot" style="background:var(--ally)"></span>Equipe Esquerda &nbsp;&nbsp; <span class="dot" style="background:var(--enemy)"></span>Equipe Direita (espelhada)';
+    } else if (next === 'game') {
+      if (matchState === 'menu') startOverlay.classList.remove('hidden');
+      if (matchState === 'victory' || matchState === 'defeat') endOverlay.classList.remove('hidden');
+      hudHint.textContent = 'Arraste, use ◀/▶ ou toque no minimapa';
+      legendLeft.innerHTML = 'Atalhos: <strong>[1]</strong> Guerreiro · <strong>[2]</strong> Arqueiro · <strong>[3]</strong> Tank · <strong>[U]</strong> Renda · <strong>[Espaço]</strong> Pausar';
+      updateHud();
+    } else {
+      hudHint.textContent = 'Arraste o mapa, use ◀/▶ ou A/D • 20:9';
+      legendLeft.innerHTML = '<span class="dot" style="background:var(--ally)"></span>Equipe Esquerda &nbsp;&nbsp; <span class="dot" style="background:var(--enemy)"></span>Equipe Direita (espelhada)';
+    }
   }
 
-  // Controles de UI
-  const btnInspect = document.getElementById('btnModeInspect');
-  const btnCombat = document.getElementById('btnModeCombat');
-  const inspectBar = document.getElementById('inspectBar');
-  const combatBar = document.getElementById('combatBar');
+  el('btnModeInspect').onclick = () => setMode('inspect');
+  el('btnModeCombat').onclick = () => setMode('combat');
+  el('btnModeGame').onclick = () => setMode('game');
 
-  btnInspect.onclick = () => {
-    mode = 'inspect';
-    btnInspect.classList.add('active');
-    btnCombat.classList.remove('active');
-    inspectBar.classList.remove('hidden');
-    combatBar.classList.add('hidden');
-  };
-  btnCombat.onclick = () => {
-    mode = 'combat';
-    btnCombat.classList.add('active');
-    btnInspect.classList.remove('active');
-    combatBar.classList.remove('hidden');
-    inspectBar.classList.add('hidden');
-    if (units.length === 0) spawnInitialWave();
-  };
-
+  // =========================================================================
+  // CONTROLES MODO 1 (INSPEÇÃO)
+  // =========================================================================
   document.querySelectorAll('.anim-btn').forEach(btn => {
     btn.onclick = () => {
       document.querySelectorAll('.anim-btn').forEach(b => b.classList.remove('active'));
@@ -676,46 +1154,35 @@
       inspectTimer = 0;
     };
   });
-
-  const btnFlip = document.getElementById('btnFlip');
-  btnFlip.onclick = () => {
+  el('btnFlip').onclick = () => {
     inspectFlip = !inspectFlip;
-    btnFlip.textContent = inspectFlip ? 'Direção: Esquerda ←' : 'Direção: Direita →';
+    el('btnFlip').textContent = inspectFlip ? 'Direção: Esquerda ←' : 'Direção: Direita →';
+  };
+  el('fpsSlider').oninput = e => {
+    inspectFps = Number(e.target.value);
+    el('fpsVal').textContent = inspectFps;
+  };
+  el('scaleSlider').oninput = e => {
+    inspectScale = Number(e.target.value);
+    el('scaleVal').textContent = inspectScale + '×';
   };
 
-  const fpsSlider = document.getElementById('fpsSlider');
-  fpsSlider.oninput = () => {
-    inspectFps = Number(fpsSlider.value);
-    document.getElementById('fpsVal').textContent = inspectFps;
-  };
-
-  const scaleSlider = document.getElementById('scaleSlider');
-  scaleSlider.oninput = () => {
-    inspectScale = Number(scaleSlider.value);
-    document.getElementById('scaleVal').textContent = inspectScale + '×';
-  };
-
-  // Combate Demo
-  let units = [];
-  let projectiles = [];
-  let particles = [];
-  let nextUid = 1;
-  let waveTimer = 0;
-  let inspectTimer = 0;
-  const GROUND_Y = 304;
-
-  function spawnUnit(classId, team, customX) {
+  // =========================================================================
+  // LÓGICA MODO 2 (COMBATE DEMO — SANDBOX)
+  // =========================================================================
+  function spawnCombatUnit(classId, team, customX) {
     const cls = CLASSES[classId];
     const laneOffset = (Math.random() - 0.5) * 30;
     const x = customX !== undefined ? customX : (team === 'ally' ? camX + 60 : camX + VW - 60);
-    units.push({
+    combatUnits.push({
       id: nextUid++,
       classId,
       team,
-      x: Math.max(30, Math.min(worldW - 30, x)),
-      y: GROUND_Y + laneOffset,
+      x: Math.max(30, Math.min(WORLD_W - 30, x)),
+      y: GROUND_Y + 8 + laneOffset,
       hp: cls.hp,
       maxHp: cls.hp,
+      dmg: cls.dmg,
       state: 'walk',
       animStep: 0,
       animAcc: 0,
@@ -724,43 +1191,40 @@
       flash: 0
     });
   }
-
-  function spawnInitialWave() {
+  function spawnInitialCombatWave() {
     const mid = camX + VW / 2;
-    spawnUnit('tanque_rj', 'ally', mid - 150);
-    spawnUnit('guerreiro_rj', 'ally', mid - 205);
-    spawnUnit('arqueiro_rj', 'ally', mid - 265);
-    spawnUnit('tanque_rj', 'enemy', mid + 150);
-    spawnUnit('guerreiro_rj', 'enemy', mid + 205);
-    spawnUnit('arqueiro_rj', 'enemy', mid + 265);
+    spawnCombatUnit('tanque_rj', 'ally', mid - 150);
+    spawnCombatUnit('guerreiro_rj', 'ally', mid - 205);
+    spawnCombatUnit('arqueiro_rj', 'ally', mid - 265);
+    spawnCombatUnit('tanque_rj', 'enemy', mid + 150);
+    spawnCombatUnit('guerreiro_rj', 'enemy', mid + 205);
+    spawnCombatUnit('arqueiro_rj', 'enemy', mid + 265);
     waveTimer = 5.5;
   }
-
-  document.getElementById('spawnAllyTank').onclick = () => spawnUnit('tanque_rj', 'ally');
-  document.getElementById('spawnAllyMelee').onclick = () => spawnUnit('guerreiro_rj', 'ally');
-  document.getElementById('spawnAllyRanged').onclick = () => spawnUnit('arqueiro_rj', 'ally');
-  document.getElementById('spawnEnemyTank').onclick = () => spawnUnit('tanque_rj', 'enemy');
-  document.getElementById('spawnEnemyMelee').onclick = () => spawnUnit('guerreiro_rj', 'enemy');
-  document.getElementById('spawnEnemyRanged').onclick = () => spawnUnit('arqueiro_rj', 'enemy');
-  document.getElementById('btnClear').onclick = () => { units = []; projectiles = []; particles = []; };
-
-  const btnAutoWave = document.getElementById('btnAutoWave');
-  btnAutoWave.onclick = () => {
+  el('spawnAllyTank').onclick = () => spawnCombatUnit('tanque_rj', 'ally');
+  el('spawnAllyMelee').onclick = () => spawnCombatUnit('guerreiro_rj', 'ally');
+  el('spawnAllyRanged').onclick = () => spawnCombatUnit('arqueiro_rj', 'ally');
+  el('spawnEnemyTank').onclick = () => spawnCombatUnit('tanque_rj', 'enemy');
+  el('spawnEnemyMelee').onclick = () => spawnCombatUnit('guerreiro_rj', 'enemy');
+  el('spawnEnemyRanged').onclick = () => spawnCombatUnit('arqueiro_rj', 'enemy');
+  el('btnClear').onclick = () => { combatUnits = []; combatProjectiles = []; combatParticles = []; };
+  el('btnAutoWave').onclick = () => {
     autoWave = !autoWave;
-    btnAutoWave.classList.toggle('active', autoWave);
-    btnAutoWave.textContent = autoWave ? 'Auto-ondas: ON' : 'Auto-ondas: OFF';
+    el('btnAutoWave').classList.toggle('active', autoWave);
+    el('btnAutoWave').textContent = autoWave ? 'Auto-ondas: ON' : 'Auto-ondas: OFF';
   };
 
-  function spawnSparks(x, y, color, count = 6) {
+  function spawnSparksTo(arr, x, y, color, count = 6, gravity = 220) {
     for (let i = 0; i < count; i++) {
       const a = Math.random() * Math.PI * 2;
-      const spd = 30 + Math.random() * 80;
-      particles.push({
+      const spd = 28 + Math.random() * 78;
+      arr.push({
         x, y,
         vx: Math.cos(a) * spd,
-        vy: Math.sin(a) * spd - 30,
-        life: 0.25 + Math.random() * 0.2,
-        maxLife: 0.45,
+        vy: Math.sin(a) * spd - 28,
+        gravity,
+        life: 0.25 + Math.random() * 0.25,
+        maxLife: 0.5,
         color,
         size: 2 + Math.floor(Math.random() * 2)
       });
@@ -772,28 +1236,298 @@
       waveTimer -= dt;
       if (waveTimer <= 0) {
         waveTimer = 5.2;
-        const allies = units.filter(u => u.team === 'ally').length;
-        const enemies = units.filter(u => u.team === 'enemy').length;
+        const allies = combatUnits.filter(u => u.team === 'ally').length;
+        const enemies = combatUnits.filter(u => u.team === 'enemy').length;
         const pool = ['guerreiro_rj', 'guerreiro_rj', 'arqueiro_rj', 'tanque_rj'];
-        if (allies < 8) spawnUnit(pool[Math.floor(Math.random() * pool.length)], 'ally', camX + 40);
-        if (enemies < 8) spawnUnit(pool[Math.floor(Math.random() * pool.length)], 'enemy', camX + VW - 40);
+        if (allies < 8) spawnCombatUnit(pool[Math.floor(Math.random() * pool.length)], 'ally', camX + 40);
+        if (enemies < 8) spawnCombatUnit(pool[Math.floor(Math.random() * pool.length)], 'enemy', camX + VW - 40);
       }
     }
-
-    for (const u of units) {
+    for (const u of combatUnits) {
       const cls = CLASSES[u.classId];
       if (u.flash > 0) u.flash -= dt;
       if (u.cd > 0) u.cd -= dt;
-
-      // Procurar alvo inimigo mais próximo
       let target = null, bestDist = Infinity;
-      for (const other of units) {
+      for (const other of combatUnits) {
         if (other.team === u.team || other.hp <= 0) continue;
         const d = Math.abs(other.x - u.x);
         if (d < bestDist) { bestDist = d; target = other; }
       }
+      const dir = u.team === 'ally' ? 1 : -1;
+      if (u.state === 'attack') {
+        const cfg = cls.anims.attack;
+        u.animAcc += dt * cfg.fps;
+        if (u.animAcc >= 1) {
+          u.animAcc -= 1;
+          u.animStep++;
+          if (!u.hitDone && u.animStep >= cfg.hitStep) {
+            u.hitDone = true;
+            if (cls.ranged) {
+              combatProjectiles.push({ x: u.x + dir * 20, y: u.y - 26, vx: dir * 270, team: u.team, dmg: cls.dmg, life: 1.6 });
+            } else if (target && Math.abs(target.x - u.x) <= cls.range + 22) {
+              target.hp -= cls.dmg;
+              target.flash = 0.14;
+              spawnSparksTo(combatParticles, target.x, target.y - 24, u.classId === 'tanque_rj' ? '#fde047' : '#fff', 7);
+            }
+          }
+          if (u.animStep >= cfg.seq.length) {
+            u.state = 'idle'; u.animStep = 0; u.hitDone = false; u.cd = cls.atkCooldown;
+          }
+        }
+        continue;
+      }
+      if (target && bestDist <= cls.range) {
+        if (u.cd <= 0) { u.state = 'attack'; u.animStep = 0; u.animAcc = 0; u.hitDone = false; }
+        else { u.state = 'idle'; }
+      } else {
+        u.state = 'walk';
+        u.x = Math.max(24, Math.min(WORLD_W - 24, u.x + dir * cls.speed * dt));
+      }
+      const cfg = cls.anims[u.state];
+      u.animAcc += dt * cfg.fps;
+      if (u.animAcc >= 1) { u.animAcc -= 1; u.animStep = (u.animStep + 1) % cfg.seq.length; }
+    }
+    for (let i = combatProjectiles.length - 1; i >= 0; i--) {
+      const p = combatProjectiles[i];
+      p.x += p.vx * dt; p.life -= dt;
+      let hit = false;
+      for (const u of combatUnits) {
+        if (u.team === p.team || u.hp <= 0) continue;
+        if (Math.abs(u.x - p.x) < 18 && Math.abs((u.y - 24) - p.y) < 34) {
+          u.hp -= p.dmg; u.flash = 0.12;
+          spawnSparksTo(combatParticles, p.x, p.y, '#fcd34d', 5);
+          hit = true; break;
+        }
+      }
+      if (hit || p.life <= 0 || p.x < 0 || p.x > WORLD_W) combatProjectiles.splice(i, 1);
+    }
+    for (let i = combatUnits.length - 1; i >= 0; i--) {
+      if (combatUnits[i].hp <= 0) {
+        spawnSparksTo(combatParticles, combatUnits[i].x, combatUnits[i].y - 22, '#f87171', 10);
+        combatUnits.splice(i, 1);
+      }
+    }
+    for (let i = combatParticles.length - 1; i >= 0; i--) {
+      const pt = combatParticles[i];
+      pt.x += pt.vx * dt; pt.y += pt.vy * dt; pt.vy += pt.gravity * dt; pt.life -= dt;
+      if (pt.life <= 0) combatParticles.splice(i, 1);
+    }
+  }
+
+  // =========================================================================
+  // LÓGICA MODO 3 (JOGAR — MAPA RJ / TUG-OF-WAR)
+  // =========================================================================
+  function spawnFloatingText(x, y, text, color = '#fff') {
+    floatingTexts.push({ x, y, text, color, vy: -28, life: 0.85, maxLife: 0.85 });
+  }
+
+  function startMatch(diffKey = selectedDiff) {
+    selectedDiff = diffKey;
+    diff = DIFFICULTIES[diffKey];
+    gold = diff.startGold;
+    incomeLevel = 1;
+    elapsed = 0;
+    allyBaseHp = allyBaseMaxHp = diff.allyBaseHp;
+    enemyBaseHp = enemyBaseMaxHp = diff.enemyBaseHp;
+    allyBaseFlash = 0;
+    enemyBaseFlash = 0;
+    spawnCds = { guerreiro_rj: 0, arqueiro_rj: 0, tanque_rj: 0 };
+    enemySpawnTimer = 1.8;
+    smokeTimer = 0;
+    units = [];
+    projectiles = [];
+    particles = [];
+    floatingTexts = [];
+    stats = { spawned: 0, kills: 0 };
+    camX = 0;
+    camVelX = 0;
+    followFront = false;
+    el('btnFollow').classList.remove('active');
+    el('btnPause').textContent = 'Pausar';
+    el('diffBadge').textContent = diff.label;
+    matchState = 'playing';
+    startOverlay.classList.add('hidden');
+    endOverlay.classList.add('hidden');
+    updateHud();
+  }
+
+  function endMatch(won) {
+    matchState = won ? 'victory' : 'defeat';
+    el('endTitle').textContent = won ? 'VITÓRIA!' : 'DERROTA!';
+    el('endTitle').style.color = won ? '#4ade80' : '#f87171';
+    el('endSubtitle').textContent = won
+      ? 'Você destruiu o QG inimigo no Rio de Janeiro!'
+      : 'Seu QG foi derrubado. Ajuste a estratégia e tente novamente.';
+    el('stDiff').textContent = diff.label;
+    el('stTime').textContent = formatTime(elapsed);
+    el('stSpawned').textContent = stats.spawned;
+    el('stKills').textContent = stats.kills;
+    endOverlay.classList.remove('hidden');
+    spawnSparksTo(particles, won ? BASE_CFG.enemy.x : BASE_CFG.ally.x, GROUND_Y - 55, won ? '#facc15' : '#f87171', 26);
+  }
+
+  function spawnGameUnit(classId, team, customX) {
+    const cls = CLASSES[classId];
+    const isEnemy = team === 'enemy';
+    const laneOffset = (Math.random() - 0.5) * 26;
+    const x = customX !== undefined ? customX : (isEnemy ? BASE_CFG.enemy.spawnX : BASE_CFG.ally.spawnX);
+    const maxHp = Math.round(cls.hp * (isEnemy ? diff.enemyHpMult : 1));
+    const dmg = Math.round(cls.dmg * (isEnemy ? diff.enemyDmgMult : 1));
+    units.push({
+      id: nextUid++,
+      classId, team, x,
+      y: GROUND_Y + laneOffset,
+      hp: maxHp, maxHp, dmg,
+      state: 'walk', animStep: 0, animAcc: 0,
+      cd: 0.15, hitDone: false, flash: 0
+    });
+    if (!isEnemy) stats.spawned++;
+  }
+
+  function tryPlayerSpawn(classId) {
+    if (appMode !== 'game' || matchState !== 'playing') return;
+    const cls = CLASSES[classId];
+    if (spawnCds[classId] > 0 || gold < cls.cost) return;
+    gold -= cls.cost;
+    spawnCds[classId] = cls.cooldown;
+    spawnGameUnit(classId, 'ally');
+    spawnFloatingText(BASE_CFG.ally.spawnX, GROUND_Y - 62, `-${cls.cost}`, '#fde047');
+    updateHud();
+  }
+
+  function tryUpgradeIncome() {
+    if (appMode !== 'game' || matchState !== 'playing') return;
+    const up = INCOME_UPGRADES[incomeLevel - 1];
+    if (!up.nextCost || gold < up.nextCost) return;
+    gold -= up.nextCost;
+    incomeLevel++;
+    spawnFloatingText(BASE_CFG.ally.x, GROUND_Y - 108, `Renda Nv.${incomeLevel}!`, '#38bdf8');
+    updateHud();
+  }
+
+  document.querySelectorAll('.diff-card').forEach(card => {
+    card.onclick = () => {
+      document.querySelectorAll('.diff-card').forEach(c => c.classList.remove('selected'));
+      card.classList.add('selected');
+      selectedDiff = card.dataset.diff;
+    };
+  });
+  el('btnStart').onclick = () => startMatch(selectedDiff);
+  el('btnRetry').onclick = () => startMatch(selectedDiff);
+  el('btnChangeDiff').onclick = () => {
+    matchState = 'menu';
+    endOverlay.classList.add('hidden');
+    startOverlay.classList.remove('hidden');
+  };
+  el('btnSpawnMelee').onclick = () => tryPlayerSpawn('guerreiro_rj');
+  el('btnSpawnRanged').onclick = () => tryPlayerSpawn('arqueiro_rj');
+  el('btnSpawnTank').onclick = () => tryPlayerSpawn('tanque_rj');
+  el('btnUpgradeGold').onclick = () => tryUpgradeIncome();
+  el('btnPause').onclick = () => {
+    if (matchState === 'playing') { matchState = 'paused'; el('btnPause').textContent = 'Retomar'; }
+    else if (matchState === 'paused') { matchState = 'playing'; el('btnPause').textContent = 'Pausar'; }
+  };
+  el('btnReset').onclick = () => startMatch(selectedDiff);
+  el('btnFollow').onclick = () => {
+    followFront = !followFront;
+    el('btnFollow').classList.toggle('active', followFront);
+  };
+
+  function updateEnemyAI(dt) {
+    enemySpawnTimer -= dt;
+    if (enemySpawnTimer > 0) return;
+    const enemyUnits = units.filter(u => u.team === 'enemy').length;
+    if (enemyUnits >= 12) { enemySpawnTimer = 1.2; return; }
+    const timeFactor = Math.min(0.45, (elapsed / 90) * diff.waveEscalation);
+    const interval = Math.max(1.35, diff.enemySpawnInterval * (1 - timeFactor));
+    enemySpawnTimer = interval * (0.85 + Math.random() * 0.3);
+
+    const pressure = units.some(u => u.team === 'ally' && u.x > 1450);
+    if (pressure) {
+      spawnGameUnit(Math.random() < 0.55 ? 'tanque_rj' : 'guerreiro_rj', 'enemy');
+      if (Math.random() < diff.pairChance) spawnGameUnit('arqueiro_rj', 'enemy', BASE_CFG.enemy.spawnX + 18);
+      return;
+    }
+    if (Math.random() < diff.pairChance) {
+      spawnGameUnit('tanque_rj', 'enemy', BASE_CFG.enemy.spawnX - 6);
+      spawnGameUnit('arqueiro_rj', 'enemy', BASE_CFG.enemy.spawnX + 20);
+      return;
+    }
+    const r = Math.random();
+    if (r < diff.tankChance) spawnGameUnit('tanque_rj', 'enemy');
+    else if (r < diff.tankChance + 0.35) spawnGameUnit('arqueiro_rj', 'enemy');
+    else spawnGameUnit('guerreiro_rj', 'enemy');
+  }
+
+  function damageBase(team, dmg, hitX) {
+    if (team === 'ally') {
+      allyBaseHp = Math.max(0, allyBaseHp - dmg);
+      allyBaseFlash = 0.14;
+      spawnSparksTo(particles, hitX, GROUND_Y - 38, '#fca5a5', 6);
+      spawnFloatingText(hitX, GROUND_Y - 72, `-${dmg}`, '#f87171');
+      if (allyBaseHp <= 0) endMatch(false);
+    } else {
+      enemyBaseHp = Math.max(0, enemyBaseHp - dmg);
+      enemyBaseFlash = 0.14;
+      spawnSparksTo(particles, hitX, GROUND_Y - 38, '#fde047', 6);
+      spawnFloatingText(hitX, GROUND_Y - 72, `-${dmg}`, '#4ade80');
+      if (enemyBaseHp <= 0) endMatch(true);
+    }
+  }
+
+  function updateGame(dt) {
+    elapsed += dt;
+    gold = Math.min(currentMaxGold(), gold + currentIncomeRate() * dt);
+    if (allyBaseFlash > 0) allyBaseFlash -= dt;
+    if (enemyBaseFlash > 0) enemyBaseFlash -= dt;
+    for (const k of Object.keys(spawnCds)) {
+      if (spawnCds[k] > 0) spawnCds[k] = Math.max(0, spawnCds[k] - dt);
+    }
+
+    smokeTimer -= dt;
+    if (smokeTimer <= 0) {
+      smokeTimer = 0.22;
+      if (allyBaseHp < allyBaseMaxHp * 0.5) {
+        particles.push({
+          x: BASE_CFG.ally.x + (Math.random() - 0.5) * 44, y: GROUND_Y - 74,
+          vx: (Math.random() - 0.5) * 14, vy: -24 - Math.random() * 14,
+          gravity: -6, life: 0.7, maxLife: 0.7,
+          color: Math.random() < 0.35 ? '#fb923c' : '#94a3b8', size: 4
+        });
+      }
+      if (enemyBaseHp < enemyBaseMaxHp * 0.5) {
+        particles.push({
+          x: BASE_CFG.enemy.x + (Math.random() - 0.5) * 44, y: GROUND_Y - 74,
+          vx: (Math.random() - 0.5) * 14, vy: -24 - Math.random() * 14,
+          gravity: -6, life: 0.7, maxLife: 0.7,
+          color: Math.random() < 0.35 ? '#fb923c' : '#94a3b8', size: 4
+        });
+      }
+    }
+
+    updateEnemyAI(dt);
+
+    for (const u of units) {
+      if (matchState !== 'playing') break;
+      const cls = CLASSES[u.classId];
+      if (u.flash > 0) u.flash -= dt;
+      if (u.cd > 0) u.cd -= dt;
 
       const dir = u.team === 'ally' ? 1 : -1;
+      const enemyBaseHitX = u.team === 'ally' ? BASE_CFG.enemy.hitX : BASE_CFG.ally.hitX;
+
+      let target = null, bestDist = Infinity;
+      for (const other of units) {
+        if (other.team === u.team || other.hp <= 0) continue;
+        const dx = (other.x - u.x) * dir;
+        if (dx >= -18 && Math.abs(other.x - u.x) < bestDist) {
+          bestDist = Math.abs(other.x - u.x);
+          target = other;
+        }
+      }
+      const distToBase = Math.abs(enemyBaseHitX - u.x);
+      const attackBase = !target || distToBase < bestDist;
+      const targetDist = attackBase ? distToBase : bestDist;
 
       if (u.state === 'attack') {
         const cfg = cls.anims.attack;
@@ -804,88 +1538,292 @@
           if (!u.hitDone && u.animStep >= cfg.hitStep) {
             u.hitDone = true;
             if (cls.ranged) {
-              projectiles.push({
-                x: u.x + dir * 20,
-                y: u.y - 26,
-                vx: dir * 270,
-                team: u.team,
-                dmg: cls.dmg,
-                life: 1.6
-              });
-            } else if (target && Math.abs(target.x - u.x) <= cls.range + 22) {
-              target.hp -= cls.dmg;
+              projectiles.push({ x: u.x + dir * 20, y: u.y - 26, vx: dir * 290, team: u.team, dmg: u.dmg, life: 1.5 });
+            } else if (attackBase && distToBase <= cls.range + 22) {
+              damageBase(u.team === 'ally' ? 'enemy' : 'ally', u.dmg, enemyBaseHitX);
+            } else if (target && target.hp > 0 && Math.abs(target.x - u.x) <= cls.range + 26) {
+              target.hp -= u.dmg;
               target.flash = 0.14;
-              spawnSparks(target.x, target.y - 24, u.classId === 'tanque_rj' ? '#fde047' : '#fff', 7);
+              spawnSparksTo(particles, target.x, target.y - 24, u.classId === 'tanque_rj' ? '#fde047' : '#fff', 6);
+              spawnFloatingText(target.x, target.y - 46, `-${u.dmg}`, u.team === 'ally' ? '#f8fafc' : '#fca5a5');
             }
           }
           if (u.animStep >= cfg.seq.length) {
-            u.state = 'idle';
-            u.animStep = 0;
-            u.hitDone = false;
-            u.cd = cls.cooldown;
+            u.state = 'idle'; u.animStep = 0; u.hitDone = false; u.cd = cls.atkCooldown;
           }
         }
         continue;
       }
 
-      if (target && bestDist <= cls.range) {
-        if (u.cd <= 0) {
-          u.state = 'attack';
-          u.animStep = 0;
-          u.animAcc = 0;
-          u.hitDone = false;
-        } else {
-          u.state = 'idle';
-        }
+      if (targetDist <= cls.range) {
+        if (u.cd <= 0) { u.state = 'attack'; u.animStep = 0; u.animAcc = 0; u.hitDone = false; }
+        else { u.state = 'idle'; }
       } else {
         u.state = 'walk';
-        u.x = Math.max(24, Math.min(worldW - 24, u.x + dir * cls.speed * dt));
+        u.x = Math.max(BASE_CFG.ally.hitX - 4, Math.min(BASE_CFG.enemy.hitX + 4, u.x + dir * cls.speed * dt));
       }
 
       const cfg = cls.anims[u.state];
       u.animAcc += dt * cfg.fps;
-      if (u.animAcc >= 1) {
-        u.animAcc -= 1;
-        u.animStep = (u.animStep + 1) % cfg.seq.length;
-      }
+      if (u.animAcc >= 1) { u.animAcc -= 1; u.animStep = (u.animStep + 1) % cfg.seq.length; }
     }
 
-    // Projéteis (flechas do Arqueiro)
     for (let i = projectiles.length - 1; i >= 0; i--) {
+      if (matchState !== 'playing') break;
       const p = projectiles[i];
-      p.x += p.vx * dt;
-      p.life -= dt;
+      p.x += p.vx * dt; p.life -= dt;
       let hit = false;
       for (const u of units) {
         if (u.team === p.team || u.hp <= 0) continue;
         if (Math.abs(u.x - p.x) < 18 && Math.abs((u.y - 24) - p.y) < 34) {
-          u.hp -= p.dmg;
-          u.flash = 0.12;
-          spawnSparks(p.x, p.y, '#fcd34d', 5);
-          hit = true;
-          break;
+          u.hp -= p.dmg; u.flash = 0.12;
+          spawnSparksTo(particles, p.x, p.y, '#fcd34d', 5);
+          spawnFloatingText(u.x, u.y - 46, `-${p.dmg}`, p.team === 'ally' ? '#f8fafc' : '#fca5a5');
+          hit = true; break;
         }
       }
-      if (hit || p.life <= 0 || p.x < 0 || p.x > worldW) projectiles.splice(i, 1);
+      if (!hit) {
+        if (p.team === 'ally' && p.x >= BASE_CFG.enemy.hitX) { damageBase('enemy', p.dmg, BASE_CFG.enemy.hitX); hit = true; }
+        else if (p.team === 'enemy' && p.x <= BASE_CFG.ally.hitX) { damageBase('ally', p.dmg, BASE_CFG.ally.hitX); hit = true; }
+      }
+      if (hit || p.life <= 0 || p.x < 0 || p.x > WORLD_W) projectiles.splice(i, 1);
     }
 
-    // Remover mortos
     for (let i = units.length - 1; i >= 0; i--) {
-      if (units[i].hp <= 0) {
-        spawnSparks(units[i].x, units[i].y - 22, '#f87171', 10);
+      const u = units[i];
+      if (u.hp <= 0) {
+        spawnSparksTo(particles, u.x, u.y - 22, '#f87171', 10);
+        if (u.team === 'enemy') {
+          const rw = CLASSES[u.classId].reward;
+          gold = Math.min(currentMaxGold(), gold + rw);
+          stats.kills++;
+          spawnFloatingText(u.x, u.y - 54, `+${rw}g`, '#facc15');
+        }
         units.splice(i, 1);
       }
     }
 
-    // Partículas
     for (let i = particles.length - 1; i >= 0; i--) {
       const pt = particles[i];
-      pt.x += pt.vx * dt;
-      pt.y += pt.vy * dt;
-      pt.vy += 220 * dt;
-      pt.life -= dt;
+      pt.x += pt.vx * dt; pt.y += pt.vy * dt; pt.vy += pt.gravity * dt; pt.life -= dt;
       if (pt.life <= 0) particles.splice(i, 1);
     }
+    for (let i = floatingTexts.length - 1; i >= 0; i--) {
+      const ft = floatingTexts[i];
+      ft.y += ft.vy * dt; ft.life -= dt;
+      if (ft.life <= 0) floatingTexts.splice(i, 1);
+    }
+
+    if (followFront && units.length > 0) {
+      const allies = units.filter(u => u.team === 'ally');
+      const focusX = allies.length ? Math.max(...allies.map(u => u.x)) : BASE_CFG.ally.x + 200;
+      const targetCam = clampCam(focusX - VW * 0.45);
+      camX += (targetCam - camX) * Math.min(1, dt * 4);
+    }
+  }
+
+  function updateHud() {
+    el('allyHpText').textContent = `${Math.ceil(allyBaseHp)} / ${allyBaseMaxHp}`;
+    el('enemyHpText').textContent = `${Math.ceil(enemyBaseHp)} / ${enemyBaseMaxHp}`;
+    el('allyHpFill').style.width = `${(allyBaseHp / allyBaseMaxHp) * 100}%`;
+    el('enemyHpFill').style.width = `${(enemyBaseHp / enemyBaseMaxHp) * 100}%`;
+    el('goldText').textContent = Math.floor(gold);
+    el('goldMaxText').textContent = currentMaxGold();
+    el('goldRateText').textContent = `(+${currentIncomeRate()}/s)`;
+    el('clockText').textContent = formatTime(elapsed);
+
+    const a = units.filter(u => u.team === 'ally').length;
+    const e = units.filter(u => u.team === 'enemy').length;
+    el('unitCountText').textContent = `${a}×${e}`;
+
+    const mapBtn = [
+      ['guerreiro_rj', 'btnSpawnMelee', 'cdMelee'],
+      ['arqueiro_rj',  'btnSpawnRanged', 'cdRanged'],
+      ['tanque_rj',    'btnSpawnTank', 'cdTank'],
+    ];
+    for (const [cid, btnId, cdId] of mapBtn) {
+      const cls = CLASSES[cid];
+      const b = el(btnId);
+      const cdPct = (spawnCds[cid] / cls.cooldown) * 100;
+      el(cdId).style.width = `${Math.max(0, cdPct)}%`;
+      b.disabled = matchState !== 'playing' || spawnCds[cid] > 0 || gold < cls.cost;
+    }
+
+    const up = INCOME_UPGRADES[incomeLevel - 1];
+    el('upLvText').textContent = `Nv.${incomeLevel}`;
+    if (up.nextCost) {
+      el('upCostText').textContent = up.nextCost;
+      el('upSubText').textContent = `+${up.nextBonus}/s ao evoluir`;
+      el('btnUpgradeGold').disabled = matchState !== 'playing' || gold < up.nextCost;
+    } else {
+      el('upCostText').textContent = 'MAX';
+      el('upSubText').textContent = `Limite ${up.maxGold} ouro`;
+      el('btnUpgradeGold').disabled = true;
+    }
+  }
+
+  // =========================================================================
+  // CONTROLES DE CÂMERA (TECLADO, MOUSE, TOQUE + INÉRCIA, BOTÕES ◀/▶, MINIMAPA)
+  // =========================================================================
+  window.addEventListener('keydown', e => {
+    const k = e.key.toLowerCase();
+    keys[k] = true;
+    if (appMode === 'game' && matchState === 'playing') {
+      if (k === '1') tryPlayerSpawn('guerreiro_rj');
+      if (k === '2') tryPlayerSpawn('arqueiro_rj');
+      if (k === '3') tryPlayerSpawn('tanque_rj');
+      if (k === 'u') tryUpgradeIncome();
+    }
+    if (k === ' ' && appMode === 'game' && (matchState === 'playing' || matchState === 'paused')) {
+      e.preventDefault();
+      el('btnPause').click();
+    }
+  });
+  window.addEventListener('keyup', e => { keys[e.key.toLowerCase()] = false; });
+
+  function canvasPoint(clientX, clientY) {
+    const r = canvas.getBoundingClientRect();
+    // Em object-fit: contain (tela cheia), calcular área real desenhada
+    const boxRatio = r.width / Math.max(1, r.height);
+    const canvasRatio = VW / VH;
+    let drawW = r.width, drawH = r.height, offX = 0, offY = 0;
+    if (boxRatio > canvasRatio) {
+      drawW = r.height * canvasRatio;
+      offX = (r.width - drawW) / 2;
+    } else {
+      drawH = r.width / canvasRatio;
+      offY = (r.height - drawH) / 2;
+    }
+    return {
+      x: ((clientX - r.left - offX) / Math.max(1, drawW)) * VW,
+      y: ((clientY - r.top - offY) / Math.max(1, drawH)) * VH,
+      drawW: Math.max(1, drawW)
+    };
+  }
+
+  function tryJumpMinimap(pt) {
+    if (appMode !== 'game') return false;
+    if (pt.x >= MINI.x - 6 && pt.x <= MINI.x + MINI.w + 6 && pt.y >= MINI.y - 10 && pt.y <= MINI.y + MINI.h + 10) {
+      const ratio = Math.max(0, Math.min(1, (pt.x - MINI.x) / MINI.w));
+      camX = clampCam(ratio * WORLD_W - VW / 2);
+      camVelX = 0;
+      followFront = false;
+      el('btnFollow').classList.remove('active');
+      return true;
+    }
+    return false;
+  }
+
+  function beginDrag(clientX, clientY) {
+    const pt = canvasPoint(clientX, clientY);
+    if (tryJumpMinimap(pt)) { dragging = true; dragStartX = null; return; }
+    dragging = true;
+    camVelX = 0;
+    dragStartX = lastDragX = clientX;
+    camStartX = camX;
+    lastDragTime = performance.now();
+    followFront = false;
+    el('btnFollow').classList.remove('active');
+  }
+  function moveDrag(clientX, clientY, trackInertia) {
+    if (!dragging) return;
+    const pt = canvasPoint(clientX, clientY);
+    if (dragStartX === null) { tryJumpMinimap(pt); return; }
+    const scaleX = VW / pt.drawW;
+    const dx = (clientX - dragStartX) * scaleX;
+    camX = clampCam(camStartX - dx);
+    if (trackInertia) {
+      const nowT = performance.now();
+      const stepDt = Math.max(0.008, (nowT - lastDragTime) / 1000);
+      camVelX = -((clientX - lastDragX) * scaleX) / stepDt;
+      lastDragX = clientX;
+      lastDragTime = nowT;
+    }
+  }
+  function endDrag(isTouch) {
+    dragging = false;
+    if (isTouch && performance.now() - lastDragTime > 90) camVelX = 0;
+  }
+
+  canvas.addEventListener('mousedown', e => beginDrag(e.clientX, e.clientY));
+  window.addEventListener('mousemove', e => moveDrag(e.clientX, e.clientY, false));
+  window.addEventListener('mouseup', () => endDrag(false));
+
+  canvas.addEventListener('touchstart', e => {
+    if (e.touches.length !== 1) return;
+    e.preventDefault();
+    beginDrag(e.touches[0].clientX, e.touches[0].clientY);
+  }, { passive: false });
+  canvas.addEventListener('touchmove', e => {
+    if (!dragging || e.touches.length !== 1) return;
+    e.preventDefault();
+    moveDrag(e.touches[0].clientX, e.touches[0].clientY, true);
+  }, { passive: false });
+  canvas.addEventListener('touchend', () => endDrag(true));
+  canvas.addEventListener('touchcancel', () => { dragging = false; camVelX = 0; });
+
+  function bindPanBtn(btn, dir) {
+    const start = e => {
+      e.preventDefault();
+      camVelX = 0;
+      camPanDir = dir;
+      followFront = false;
+      el('btnFollow').classList.remove('active');
+    };
+    const stop = () => { if (camPanDir === dir) camPanDir = 0; };
+    btn.addEventListener('pointerdown', start);
+    btn.addEventListener('pointerup', stop);
+    btn.addEventListener('pointercancel', stop);
+    btn.addEventListener('pointerleave', stop);
+  }
+  bindPanBtn(el('btnCamLeft'), -1);
+  bindPanBtn(el('btnCamRight'), 1);
+
+  // =========================================================================
+  // RENDERIZAÇÃO
+  // =========================================================================
+  function drawMap() {
+    ctx.fillStyle = '#141720';
+    ctx.fillRect(0, 0, VW, VH);
+    if (!assets.map) return;
+    if (camX < HALF_WORLD) {
+      ctx.drawImage(assets.map, 0, 0, assets.map.width, assets.map.height, -camX, 0, HALF_WORLD, VH);
+    }
+    if (camX + VW > HALF_WORLD) {
+      ctx.save();
+      ctx.translate(HALF_WORLD * 2 - camX, 0);
+      ctx.scale(-1, 1);
+      ctx.drawImage(assets.map, 0, 0, assets.map.width, assets.map.height, 0, 0, HALF_WORLD, VH);
+      ctx.restore();
+    }
+  }
+
+  function drawBase(img, cfg, hp, maxHp, flash, label, color) {
+    const sx = Math.round(cfg.x - camX);
+    if (sx < -120 || sx > VW + 120) return;
+    ctx.fillStyle = 'rgba(0,0,0,0.34)';
+    ctx.beginPath();
+    ctx.ellipse(sx, GROUND_Y + 2, 54, 10, 0, 0, Math.PI * 2);
+    ctx.fill();
+    if (img) {
+      ctx.save();
+      if (flash > 0) ctx.filter = 'brightness(2.0)';
+      ctx.drawImage(img, sx - cfg.w / 2, GROUND_Y - cfg.h + 12, cfg.w, cfg.h);
+      ctx.restore();
+    } else {
+      ctx.fillStyle = color;
+      ctx.fillRect(sx - 35, GROUND_Y - 75, 70, 75);
+    }
+    const bw = 72, bh = 6;
+    const bx = sx - bw / 2, by = GROUND_Y - cfg.h - 2;
+    ctx.fillStyle = 'rgba(0,0,0,0.72)';
+    ctx.fillRect(bx - 1, by - 1, bw + 2, bh + 2);
+    ctx.fillStyle = color;
+    ctx.fillRect(bx, by, Math.round(bw * Math.max(0, hp / maxHp)), bh);
+    ctx.font = 'bold 10px system-ui';
+    ctx.textAlign = 'center';
+    ctx.fillStyle = '#fff';
+    ctx.fillText(label, sx, by - 4);
   }
 
   function drawSpriteFrame(classId, animName, seqIdx, worldX, footY, scale, flip, opts = {}) {
@@ -895,13 +1833,13 @@
     const cfg = cls.anims[animName];
     const frameIndex = cfg.seq[seqIdx % cfg.seq.length];
     const sx = worldX - camX;
+    if (sx < -90 || sx > VW + 90) return;
     const dw = Math.round(sheet.fw * scale);
     const dh = Math.round(sheet.fh * scale);
     const drawY = Math.round(footY - (sheet.fh - cls.footOffset) * scale);
 
-    // Sombra elíptica sutil no chão
     ctx.save();
-    ctx.fillStyle = opts.ringColor || 'rgba(0,0,0,0.30)';
+    ctx.fillStyle = opts.ringColor || 'rgba(0,0,0,0.32)';
     ctx.beginPath();
     ctx.ellipse(sx, footY + 1, 14 * scale, 4 * scale, 0, 0, Math.PI * 2);
     ctx.fill();
@@ -915,106 +1853,157 @@
     ctx.restore();
   }
 
-  function drawMap() {
-    ctx.fillStyle = '#1b1d26';
-    ctx.fillRect(0, 0, VW, VH);
-    if (!assets.map) return;
-    const scale = VH / assets.map.height;
-    const srcX = camX / scale;
-    const srcW = VW / scale;
-    ctx.drawImage(assets.map, srcX, 0, srcW, assets.map.height, 0, 0, VW, VH);
+  function drawUnitsAndProjectiles(uList, pList, ptList) {
+    const sorted = [...uList].sort((a, b) => a.y - b.y);
+    for (const u of sorted) {
+      const flip = u.team === 'enemy';
+      const ringColor = u.team === 'ally' ? 'rgba(34,197,94,0.38)' : 'rgba(239,68,68,0.38)';
+      drawSpriteFrame(u.classId, u.state, u.animStep, u.x, u.y, 1.0, flip, { ringColor, flash: u.flash > 0 });
+      const sx = u.x - camX;
+      if (sx >= -30 && sx <= VW + 30) {
+        const bw = 30, bh = 4;
+        const bx = sx - bw / 2, by = u.y - 62;
+        ctx.fillStyle = 'rgba(0,0,0,0.68)';
+        ctx.fillRect(bx - 1, by - 1, bw + 2, bh + 2);
+        ctx.fillStyle = u.team === 'ally' ? '#22c55e' : '#ef4444';
+        ctx.fillRect(bx, by, Math.round(bw * Math.max(0, u.hp / u.maxHp)), bh);
+      }
+    }
+    for (const p of pList) {
+      const sx = p.x - camX;
+      if (sx < -20 || sx > VW + 20) continue;
+      const dir = p.vx >= 0 ? 1 : -1;
+      ctx.save();
+      ctx.translate(Math.round(sx), Math.round(p.y));
+      ctx.scale(dir, 1);
+      ctx.fillStyle = '#22182a'; ctx.fillRect(-9, -2, 18, 4);
+      ctx.fillStyle = '#a16207'; ctx.fillRect(-8, -1, 14, 2);
+      ctx.fillStyle = '#e5e7eb'; ctx.fillRect(5, -2, 4, 4);
+      ctx.fillStyle = '#f8fafc'; ctx.fillRect(-9, -2, 3, 1); ctx.fillRect(-9, 1, 3, 1);
+      ctx.restore();
+    }
+    for (const pt of ptList) {
+      const sx = pt.x - camX;
+      if (sx < -10 || sx > VW + 10) continue;
+      ctx.globalAlpha = Math.max(0, pt.life / pt.maxLife);
+      ctx.fillStyle = pt.color;
+      ctx.fillRect(Math.round(sx), Math.round(pt.y), pt.size, pt.size);
+      ctx.globalAlpha = 1;
+    }
   }
 
+  function drawMinimap() {
+    ctx.save();
+    ctx.fillStyle = 'rgba(10, 12, 18, 0.78)';
+    ctx.fillRect(MINI.x - 4, MINI.y - 4, MINI.w + 8, MINI.h + 8);
+    ctx.strokeStyle = 'rgba(148, 163, 184, 0.45)';
+    ctx.strokeRect(MINI.x - 4, MINI.y - 4, MINI.w + 8, MINI.h + 8);
+    ctx.fillStyle = '#334155';
+    ctx.fillRect(MINI.x, MINI.y + MINI.h - 2, MINI.w, 2);
+    const bxA = MINI.x + (BASE_CFG.ally.x / WORLD_W) * MINI.w;
+    const bxE = MINI.x + (BASE_CFG.enemy.x / WORLD_W) * MINI.w;
+    ctx.fillStyle = '#22c55e'; ctx.fillRect(bxA - 4, MINI.y + 1, 8, MINI.h - 3);
+    ctx.fillStyle = '#ef4444'; ctx.fillRect(bxE - 4, MINI.y + 1, 8, MINI.h - 3);
+    for (const u of units) {
+      const ux = MINI.x + (u.x / WORLD_W) * MINI.w;
+      ctx.fillStyle = u.team === 'ally' ? '#86efac' : '#fca5a5';
+      ctx.fillRect(Math.round(ux) - 1, MINI.y + 3, 3, 5);
+    }
+    const cx = MINI.x + (camX / WORLD_W) * MINI.w;
+    const cw = (VW / WORLD_W) * MINI.w;
+    ctx.strokeStyle = '#38bdf8';
+    ctx.lineWidth = 1.5;
+    ctx.strokeRect(cx, MINI.y - 1, cw, MINI.h + 2);
+    ctx.restore();
+  }
+
+  // =========================================================================
+  // LOOP PRINCIPAL
+  // =========================================================================
   let last = performance.now();
   function loop(now) {
     const dt = Math.min(0.05, (now - last) / 1000);
     last = now;
 
-    // Movimento de câmera (teclado, botões touch e inércia do arraste)
-    const pan = 240 * dt;
-    if (keys['arrowleft'] || keys['a'] || camPanDir < 0) { camX = clampCam(camX - pan); camVelX = 0; }
-    if (keys['arrowright'] || keys['d'] || camPanDir > 0) { camX = clampCam(camX + pan); camVelX = 0; }
+    const pan = 320 * dt;
+    if (keys['arrowleft'] || keys['a'] || camPanDir < 0) {
+      camX = clampCam(camX - pan);
+      camVelX = 0;
+      followFront = false;
+      el('btnFollow').classList.remove('active');
+    }
+    if (keys['arrowright'] || keys['d'] || camPanDir > 0) {
+      camX = clampCam(camX + pan);
+      camVelX = 0;
+      followFront = false;
+      el('btnFollow').classList.remove('active');
+    }
     if (!dragging && Math.abs(camVelX) > 4) {
       camX = clampCam(camX + camVelX * dt);
       camVelX *= Math.pow(0.06, dt);
-      if (camX <= 0 || camX >= Math.max(0, worldW - VW)) camVelX = 0;
+      if (camX <= 0 || camX >= WORLD_W - VW) camVelX = 0;
     }
 
     drawMap();
 
-    if (mode === 'inspect') {
+    if (appMode === 'inspect') {
       inspectTimer += dt * inspectFps;
       const center = camX + VW / 2;
       const spacing = 145;
-      const list = ['tanque_rj', 'guerreiro_rj', 'arqueiro_rj'];
-      list.forEach((cid, i) => {
+      ['tanque_rj', 'guerreiro_rj', 'arqueiro_rj'].forEach((cid, i) => {
         const wx = center + (i - 1) * spacing;
         const fy = GROUND_Y + 4;
         drawSpriteFrame(cid, inspectAnim, Math.floor(inspectTimer), wx, fy, inspectScale, inspectFlip);
-        ctx.fillStyle = 'rgba(10,12,18,0.72)';
         const label = CLASSES[cid].label;
         ctx.font = 'bold 12px system-ui';
         const tw = ctx.measureText(label).width;
         const sx = wx - camX;
+        ctx.fillStyle = 'rgba(10,12,18,0.75)';
         ctx.fillRect(sx - tw / 2 - 7, fy + 14, tw + 14, 19);
         ctx.fillStyle = CLASSES[cid].color;
         ctx.textAlign = 'center';
         ctx.fillText(label, sx, fy + 28);
       });
-      document.getElementById('hudStatus').textContent =
-        `Modo Inspeção • ${inspectAnim.toUpperCase()} • ${inspectFps} FPS • ${inspectScale}×`;
-    } else {
+      hudStatus.textContent = `Modo Inspeção • ${inspectAnim.toUpperCase()} • ${inspectFps} FPS • ${inspectScale}×`;
+    } else if (appMode === 'combat') {
       updateCombat(dt);
-      const sorted = [...units].sort((a, b) => a.y - b.y);
-      for (const u of sorted) {
-        const flip = u.team === 'enemy';
-        const ringColor = u.team === 'ally' ? 'rgba(34,197,94,0.38)' : 'rgba(239,68,68,0.38)';
-        drawSpriteFrame(u.classId, u.state, u.animStep, u.x, u.y, 1.0, flip, {
-          ringColor,
-          flash: u.flash > 0
-        });
-        // Barra de HP
-        const sx = u.x - camX;
-        const bw = 30, bh = 4;
-        const bx = sx - bw / 2, by = u.y - 62;
-        ctx.fillStyle = 'rgba(0,0,0,0.65)';
-        ctx.fillRect(bx - 1, by - 1, bw + 2, bh + 2);
-        const pct = Math.max(0, u.hp / u.maxHp);
-        ctx.fillStyle = u.team === 'ally' ? '#22c55e' : '#ef4444';
-        ctx.fillRect(bx, by, Math.round(bw * pct), bh);
-      }
+      drawUnitsAndProjectiles(combatUnits, combatProjectiles, combatParticles);
+      const a = combatUnits.filter(u => u.team === 'ally').length;
+      const e = combatUnits.filter(u => u.team === 'enemy').length;
+      hudStatus.textContent = `Combate Demo • Aliados: ${a} | Inimigos: ${e}`;
+    } else {
+      if (matchState === 'playing') updateGame(dt);
+      drawBase(assets.allyBase, BASE_CFG.ally, allyBaseHp, allyBaseMaxHp, allyBaseFlash, 'QG ALIADO', '#22c55e');
+      drawBase(assets.enemyBase, BASE_CFG.enemy, enemyBaseHp, enemyBaseMaxHp, enemyBaseFlash, 'QG INIMIGO', '#ef4444');
+      drawUnitsAndProjectiles(units, projectiles, particles);
 
-      // Desenhar flechas em pixel art simples
-      for (const p of projectiles) {
-        const sx = p.x - camX;
-        const dir = p.vx >= 0 ? 1 : -1;
-        ctx.save();
-        ctx.translate(Math.round(sx), Math.round(p.y));
-        ctx.scale(dir, 1);
-        ctx.fillStyle = '#22182a';
-        ctx.fillRect(-9, -2, 18, 4);
-        ctx.fillStyle = '#a16207';
-        ctx.fillRect(-8, -1, 14, 2);
-        ctx.fillStyle = '#e5e7eb';
-        ctx.fillRect(5, -2, 4, 4);
-        ctx.fillStyle = '#f8fafc';
-        ctx.fillRect(-9, -2, 3, 1);
-        ctx.fillRect(-9, 1, 3, 1);
-        ctx.restore();
-      }
-
-      // Partículas
-      for (const pt of particles) {
-        ctx.fillStyle = pt.color;
-        ctx.globalAlpha = Math.max(0, pt.life / pt.maxLife);
-        ctx.fillRect(Math.round(pt.x - camX), Math.round(pt.y), pt.size, pt.size);
+      ctx.font = 'bold 12px system-ui';
+      ctx.textAlign = 'center';
+      for (const ft of floatingTexts) {
+        const sx = ft.x - camX;
+        if (sx < -40 || sx > VW + 40) continue;
+        ctx.globalAlpha = Math.max(0, ft.life / ft.maxLife);
+        ctx.fillStyle = '#000';
+        ctx.fillText(ft.text, Math.round(sx) + 1, Math.round(ft.y) + 1);
+        ctx.fillStyle = ft.color;
+        ctx.fillText(ft.text, Math.round(sx), Math.round(ft.y));
         ctx.globalAlpha = 1;
       }
 
-      const a = units.filter(u => u.team === 'ally').length;
-      const e = units.filter(u => u.team === 'enemy').length;
-      document.getElementById('hudStatus').textContent =
-        `Combate Demo • Aliados: ${a} | Inimigos: ${e}`;
+      if (matchState === 'paused') {
+        ctx.fillStyle = 'rgba(0,0,0,0.45)';
+        ctx.fillRect(0, 0, VW, VH);
+        ctx.font = 'bold 28px system-ui';
+        ctx.fillStyle = '#fff';
+        ctx.textAlign = 'center';
+        ctx.fillText('PAUSADO', VW / 2, VH / 2 - 6);
+        ctx.font = '13px system-ui';
+        ctx.fillStyle = '#cbd5e1';
+        ctx.fillText('Pressione Espaço ou toque em Retomar', VW / 2, VH / 2 + 18);
+      }
+
+      drawMinimap();
+      updateHud();
     }
 
     requestAnimationFrame(loop);
