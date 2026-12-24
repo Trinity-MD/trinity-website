@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
 <meta name="robots" content="noindex, nofollow" />
 <title>CAOS Brasil — Demo Mapa 1 (Rio de Janeiro)</title>
 <style>
@@ -19,7 +19,7 @@
     --melee: #e11d48;
     --ranged: #10b981;
   }
-  * { box-sizing: border-box; margin: 0; padding: 0; }
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
   body {
     background: var(--bg);
     color: var(--text);
@@ -28,8 +28,12 @@
     flex-direction: column;
     align-items: center;
     min-height: 100vh;
+    min-height: 100dvh;
     padding: 12px;
     gap: 10px;
+    overscroll-behavior-y: contain;
+    user-select: none;
+    -webkit-user-select: none;
   }
   header {
     width: 100%;
@@ -62,11 +66,13 @@
     color: var(--text);
     border: 1px solid var(--border);
     border-radius: 6px;
-    padding: 6px 12px;
+    padding: 7px 12px;
     font-size: 13px;
     cursor: pointer;
-    transition: background 0.15s, border-color 0.15s;
+    touch-action: manipulation;
+    transition: background 0.15s, border-color 0.15s, transform 0.08s;
   }
+  button:active { transform: scale(0.96); }
   button:hover { background: #353d52; }
   button.active {
     background: var(--accent);
@@ -159,6 +165,92 @@
   .dot {
     display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 4px;
   }
+  .cam-btn {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 40px;
+    height: 54px;
+    border-radius: 10px;
+    background: rgba(15, 18, 25, 0.58);
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    color: #eef1f6;
+    font-size: 18px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    backdrop-filter: blur(4px);
+    -webkit-backdrop-filter: blur(4px);
+    touch-action: none;
+    z-index: 3;
+  }
+  .cam-btn.left { left: 8px; }
+  .cam-btn.right { right: 8px; }
+  .cam-btn:active { background: rgba(56, 189, 248, 0.35); border-color: var(--accent); transform: translateY(-50%) scale(0.94); }
+  .fs-btn {
+    position: absolute;
+    top: 8px;
+    right: 10px;
+    width: 34px;
+    height: 34px;
+    padding: 0;
+    border-radius: 7px;
+    background: rgba(15, 18, 25, 0.68);
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    color: #eef1f6;
+    font-size: 15px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 3;
+  }
+  .stage-wrap:fullscreen {
+    max-width: none;
+    width: 100vw;
+    height: 100vh;
+    border-radius: 0;
+    border: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .stage-wrap:fullscreen canvas {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+  }
+  @media (max-width: 768px) {
+    body { padding: 8px; gap: 8px; }
+    header { padding: 8px 10px; gap: 8px; }
+    .title h1 { font-size: 14px; }
+    .title span { display: none; }
+    .tabs { width: 100%; }
+    .tabs button { flex: 1; min-height: 40px; font-size: 14px; }
+    .toolbar { padding: 8px 10px; gap: 8px; }
+    .control-group { width: 100%; justify-content: flex-start; gap: 6px; }
+    .toolbar button { min-height: 38px; padding: 6px 11px; font-size: 13px; flex: 1 1 auto; }
+    label { font-size: 12px; flex: 1 1 130px; justify-content: space-between; }
+    input[type="range"] { width: 105px; height: 28px; }
+    .stage-wrap {
+      width: calc(100% + 16px);
+      margin-left: -8px;
+      margin-right: -8px;
+      border-radius: 0;
+      border-left: none;
+      border-right: none;
+    }
+    .hud-status { font-size: 11px; padding: 3px 7px; max-width: calc(100% - 58px); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .hud-hint { font-size: 10px; bottom: 6px; right: 8px; }
+    .cam-btn { width: 36px; height: 48px; font-size: 16px; }
+    .legend { font-size: 11px; }
+  }
+  @media (max-height: 500px) and (orientation: landscape) {
+    body { padding: 4px 8px; gap: 6px; }
+    header, .toolbar { padding: 5px 10px; }
+    .title span, .legend { display: none; }
+    .stage-wrap { max-height: calc(100dvh - 108px); width: auto; max-width: 100%; }
+  }
 </style>
 </head>
 <body>
@@ -206,10 +298,13 @@
   </div>
 </div>
 
-<div class="stage-wrap">
+<div class="stage-wrap" id="stageWrap">
   <canvas id="game" width="800" height="360"></canvas>
+  <button class="cam-btn left" id="btnCamLeft" aria-label="Mover câmera para a esquerda">◀</button>
+  <button class="cam-btn right" id="btnCamRight" aria-label="Mover câmera para a direita">▶</button>
+  <button class="fs-btn" id="btnFullscreen" title="Tela cheia" aria-label="Alternar tela cheia">⛶</button>
   <div class="hud-status" id="hudStatus">Carregando sprites...</div>
-  <div class="hud-hint">Câmera: A/D, Setas ou arraste • 20:9</div>
+  <div class="hud-hint">Arraste o mapa, use ◀/▶ ou A/D • 20:9</div>
 </div>
 
 <div class="legend">
@@ -317,35 +412,79 @@
   let inspectScale = 1.5;
   let autoWave = true;
 
-  // Câmera horizontal
+  // Câmera horizontal (com inércia no toque e botões de pan)
   let camX = 110;
+  let camVelX = 0;
+  let camPanDir = 0;
   const keys = {};
-  let dragging = false, dragStartX = 0, camStartX = 0;
+  let dragging = false, dragStartX = 0, camStartX = 0, lastDragX = 0, lastDragTime = 0;
 
   window.addEventListener('keydown', e => { keys[e.key.toLowerCase()] = true; });
   window.addEventListener('keyup', e => { keys[e.key.toLowerCase()] = false; });
-  canvas.addEventListener('mousedown', e => { dragging = true; dragStartX = e.clientX; camStartX = camX; });
+  canvas.addEventListener('mousedown', e => {
+    dragging = true; camVelX = 0;
+    dragStartX = lastDragX = e.clientX;
+    camStartX = camX;
+    lastDragTime = performance.now();
+  });
   window.addEventListener('mouseup', () => { dragging = false; });
   window.addEventListener('mousemove', e => {
     if (!dragging) return;
-    const dx = (e.clientX - dragStartX) * (VW / canvas.getBoundingClientRect().width);
+    const scaleX = VW / Math.max(1, canvas.getBoundingClientRect().width);
+    const dx = (e.clientX - dragStartX) * scaleX;
     camX = clampCam(camStartX - dx);
   });
   canvas.addEventListener('touchstart', e => {
     if (e.touches.length !== 1) return;
     e.preventDefault();
-    dragging = true;
-    dragStartX = e.touches[0].clientX;
+    dragging = true; camVelX = 0;
+    dragStartX = lastDragX = e.touches[0].clientX;
     camStartX = camX;
+    lastDragTime = performance.now();
   }, { passive: false });
   canvas.addEventListener('touchmove', e => {
     if (!dragging || e.touches.length !== 1) return;
     e.preventDefault();
-    const dx = (e.touches[0].clientX - dragStartX) * (VW / canvas.getBoundingClientRect().width);
+    const nowT = performance.now();
+    const curX = e.touches[0].clientX;
+    const scaleX = VW / Math.max(1, canvas.getBoundingClientRect().width);
+    const dx = (curX - dragStartX) * scaleX;
     camX = clampCam(camStartX - dx);
+    const stepDt = Math.max(0.008, (nowT - lastDragTime) / 1000);
+    camVelX = -((curX - lastDragX) * scaleX) / stepDt;
+    lastDragX = curX;
+    lastDragTime = nowT;
   }, { passive: false });
-  canvas.addEventListener('touchend', () => { dragging = false; });
-  canvas.addEventListener('touchcancel', () => { dragging = false; });
+  canvas.addEventListener('touchend', () => {
+    dragging = false;
+    if (performance.now() - lastDragTime > 90) camVelX = 0;
+  });
+  canvas.addEventListener('touchcancel', () => { dragging = false; camVelX = 0; });
+
+  function bindPanBtn(el, dir) {
+    const start = (e) => { e.preventDefault(); camVelX = 0; camPanDir = dir; };
+    const stop = () => { if (camPanDir === dir) camPanDir = 0; };
+    el.addEventListener('pointerdown', start);
+    el.addEventListener('pointerup', stop);
+    el.addEventListener('pointercancel', stop);
+    el.addEventListener('pointerleave', stop);
+  }
+  bindPanBtn(document.getElementById('btnCamLeft'), -1);
+  bindPanBtn(document.getElementById('btnCamRight'), 1);
+
+  const stageWrap = document.getElementById('stageWrap');
+  const btnFs = document.getElementById('btnFullscreen');
+  if (!stageWrap.requestFullscreen && !stageWrap.webkitRequestFullscreen) {
+    btnFs.classList.add('hidden');
+  } else {
+    btnFs.onclick = () => {
+      if (document.fullscreenElement || document.webkitFullscreenElement) {
+        (document.exitFullscreen || document.webkitExitFullscreen).call(document);
+      } else {
+        (stageWrap.requestFullscreen || stageWrap.webkitRequestFullscreen).call(stageWrap);
+      }
+    };
+  }
 
   function clampCam(x) {
     return Math.max(0, Math.min(Math.max(0, worldW - VW), x));
@@ -635,10 +774,15 @@
     const dt = Math.min(0.05, (now - last) / 1000);
     last = now;
 
-    // Movimento de câmera
+    // Movimento de câmera (teclado, botões touch e inércia do arraste)
     const pan = 240 * dt;
-    if (keys['arrowleft'] || keys['a']) camX = clampCam(camX - pan);
-    if (keys['arrowright'] || keys['d']) camX = clampCam(camX + pan);
+    if (keys['arrowleft'] || keys['a'] || camPanDir < 0) { camX = clampCam(camX - pan); camVelX = 0; }
+    if (keys['arrowright'] || keys['d'] || camPanDir > 0) { camX = clampCam(camX + pan); camVelX = 0; }
+    if (!dragging && Math.abs(camVelX) > 4) {
+      camX = clampCam(camX + camVelX * dt);
+      camVelX *= Math.pow(0.06, dt);
+      if (camX <= 0 || camX >= Math.max(0, worldW - VW)) camVelX = 0;
+    }
 
     drawMap();
 
