@@ -1,0 +1,726 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="robots" content="noindex, nofollow" />
+<title>CAOS Brasil — Demo Mapa 1 (Rio de Janeiro)</title>
+<style>
+  :root {
+    --bg: #14161c;
+    --panel: #1f232d;
+    --border: #333a4a;
+    --text: #eef1f6;
+    --muted: #9aa4b8;
+    --accent: #38bdf8;
+    --ally: #22c55e;
+    --enemy: #ef4444;
+    --tank: #f59e0b;
+    --melee: #e11d48;
+    --ranged: #10b981;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    min-height: 100vh;
+    padding: 12px;
+    gap: 10px;
+  }
+  header {
+    width: 100%;
+    max-width: 1200px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 10px 14px;
+  }
+  .title {
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+  }
+  .title h1 { font-size: 16px; letter-spacing: 0.4px; }
+  .title span { font-size: 12px; color: var(--muted); }
+  .tabs, .controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+  }
+  button, select {
+    background: #2a3040;
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 6px 12px;
+    font-size: 13px;
+    cursor: pointer;
+    transition: background 0.15s, border-color 0.15s;
+  }
+  button:hover { background: #353d52; }
+  button.active {
+    background: var(--accent);
+    color: #0b1120;
+    border-color: var(--accent);
+    font-weight: 600;
+  }
+  button.spawn-melee { border-color: var(--melee); }
+  button.spawn-ranged { border-color: var(--ranged); }
+  button.spawn-tank { border-color: var(--tank); }
+  button.danger { border-color: var(--enemy); color: #fecaca; }
+  .toolbar {
+    width: 100%;
+    max-width: 1200px;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 8px 14px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    font-size: 13px;
+  }
+  .control-group {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+  }
+  label { color: var(--muted); display: flex; align-items: center; gap: 6px; }
+  input[type="range"] { width: 90px; accent-color: var(--accent); }
+  .stage-wrap {
+    width: 100%;
+    max-width: 1200px;
+    aspect-ratio: 20 / 9;
+    background: #000;
+    border: 2px solid var(--border);
+    border-radius: 10px;
+    overflow: hidden;
+    position: relative;
+    box-shadow: 0 12px 32px rgba(0,0,0,0.45);
+  }
+  canvas {
+    width: 100%;
+    height: 100%;
+    display: block;
+    image-rendering: pixelated;
+    image-rendering: crisp-edges;
+    cursor: grab;
+    touch-action: none;
+  }
+  canvas:active { cursor: grabbing; }
+  .hud-hint {
+    position: absolute;
+    bottom: 8px;
+    right: 10px;
+    background: rgba(15, 18, 25, 0.72);
+    color: #dbe3f0;
+    font-size: 11px;
+    padding: 4px 8px;
+    border-radius: 5px;
+    pointer-events: none;
+  }
+  .hud-status {
+    position: absolute;
+    top: 8px;
+    left: 10px;
+    background: rgba(15, 18, 25, 0.75);
+    color: #eef1f6;
+    font-size: 12px;
+    padding: 4px 9px;
+    border-radius: 5px;
+    pointer-events: none;
+    display: flex;
+    gap: 12px;
+  }
+  .hidden { display: none !important; }
+  .legend {
+    width: 100%;
+    max-width: 1200px;
+    color: var(--muted);
+    font-size: 12px;
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .dot {
+    display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 4px;
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="title">
+    <h1>CAOS Brasil — Mapa 1: Rio de Janeiro</h1>
+    <span>Sprites PixelLab 64×64 (frames 84×84)</span>
+  </div>
+  <div class="tabs">
+    <button id="btnModeInspect" class="active">1. Inspeção</button>
+    <button id="btnModeCombat">2. Combate Demo</button>
+  </div>
+</header>
+
+<div class="toolbar" id="inspectBar">
+  <div class="control-group">
+    <span style="color:var(--muted)">Animação:</span>
+    <button data-anim="idle" class="anim-btn active">Idle</button>
+    <button data-anim="walk" class="anim-btn">Walk</button>
+    <button data-anim="attack" class="anim-btn">Attack</button>
+  </div>
+  <div class="control-group">
+    <button id="btnFlip">Direção: Direita →</button>
+    <label>FPS: <input type="range" id="fpsSlider" min="4" max="20" value="10" /><span id="fpsVal">10</span></label>
+    <label>Escala: <input type="range" id="scaleSlider" min="1" max="3" step="0.5" value="1.5" /><span id="scaleVal">1.5×</span></label>
+  </div>
+</div>
+
+<div class="toolbar hidden" id="combatBar">
+  <div class="control-group">
+    <span style="color:var(--ally);font-weight:600">Aliados (←):</span>
+    <button class="spawn-tank" id="spawnAllyTank">+ Tank</button>
+    <button class="spawn-melee" id="spawnAllyMelee">+ Guerreiro</button>
+    <button class="spawn-ranged" id="spawnAllyRanged">+ Arqueiro</button>
+  </div>
+  <div class="control-group">
+    <span style="color:var(--enemy);font-weight:600">Inimigos (→):</span>
+    <button class="spawn-tank" id="spawnEnemyTank">+ Tank</button>
+    <button class="spawn-melee" id="spawnEnemyMelee">+ Guerreiro</button>
+    <button class="spawn-ranged" id="spawnEnemyRanged">+ Arqueiro</button>
+  </div>
+  <div class="control-group">
+    <button id="btnAutoWave" class="active">Auto-ondas: ON</button>
+    <button id="btnClear" class="danger">Limpar</button>
+  </div>
+</div>
+
+<div class="stage-wrap">
+  <canvas id="game" width="800" height="360"></canvas>
+  <div class="hud-status" id="hudStatus">Carregando sprites...</div>
+  <div class="hud-hint">Câmera: A/D, Setas ou arraste • 20:9</div>
+</div>
+
+<div class="legend">
+  <div>
+    <span class="dot" style="background:var(--ally)"></span>Equipe Esquerda
+    &nbsp;&nbsp;
+    <span class="dot" style="background:var(--enemy)"></span>Equipe Direita (espelhada)
+  </div>
+  <div id="loadInfo">0/10 assets carregados</div>
+</div>
+
+<script>
+(() => {
+  const canvas = document.getElementById('game');
+  const ctx = canvas.getContext('2d');
+  ctx.imageSmoothingEnabled = false;
+
+  const VW = 800, VH = 360; // 20:9 lógico
+  const MAP_PATH = './assets/mapa_rio.jpg';
+
+  // Definição das 3 classes (ajustado para frames 84x84 exportados do PixelLab)
+  const CLASSES = {
+    guerreiro_rj: {
+      label: 'Guerreiro',
+      folder: './assets/guerreiro_rj',
+      hp: 110, dmg: 18, range: 44, speed: 52, cooldown: 0.95,
+      color: '#e11d48',
+      footOffset: 12, // distância exata do pé até o fundo do frame 84x84
+      anims: {
+        idle:   { file: 'idle.png',   frames: 8, seq: [0,1,2,3,4,5,6,7], fps: 7 },
+        walk:   { file: 'walk.png',   frames: 8, seq: [0,1,2,3,4,5,6,7], fps: 10 },
+        attack: { file: 'attack.png', frames: 9, seq: [4,5,6,7,8,7,6],   fps: 12, hitStep: 4 },
+      }
+    },
+    arqueiro_rj: {
+      label: 'Arqueiro',
+      folder: './assets/arqueiro_rj',
+      hp: 75, dmg: 14, range: 215, speed: 46, cooldown: 1.35,
+      color: '#10b981',
+      footOffset: 13,
+      ranged: true,
+      anims: {
+        idle:   { file: 'idle.png',   frames: 8, seq: [0,1,3,4,5,6,7],   fps: 7 }, // pula frame 2 (flicker na viseira)
+        walk:   { file: 'walk.png',   frames: 8, seq: [0,1,2,3,4,5,6,7], fps: 10 },
+        attack: { file: 'attack.png', frames: 9, seq: [0,1,2,3,4,5,6,7,8], fps: 12, hitStep: 7 },
+      }
+    },
+    tanque_rj: {
+      label: 'Tank',
+      folder: './assets/tanque_rj',
+      hp: 240, dmg: 15, range: 46, speed: 34, cooldown: 1.25,
+      color: '#f59e0b',
+      footOffset: 13,
+      anims: {
+        idle:   { file: 'idle.png',   frames: 8, seq: [0,1,2,3,4,5,6,7], fps: 6 },
+        walk:   { file: 'walk.png',   frames: 8, seq: [0,1,2,3,4,5,6,7], fps: 8 },
+        attack: { file: 'attack.png', frames: 9, seq: [0,4,5,6,7,8,7,4], fps: 11, hitStep: 4 },
+      }
+    }
+  };
+
+  const assets = { map: null, sheets: {} };
+  let loaded = 0, totalAssets = 1;
+  Object.values(CLASSES).forEach(c => totalAssets += Object.keys(c.anims).length);
+
+  function loadImg(src, onOk) {
+    const img = new Image();
+    img.onload = () => {
+      loaded++;
+      document.getElementById('loadInfo').textContent = `${loaded}/${totalAssets} assets carregados`;
+      onOk(img);
+    };
+    img.onerror = () => {
+      document.getElementById('loadInfo').textContent = `Erro ao carregar: ${src}`;
+    };
+    img.src = src;
+  }
+
+  let worldW = 1024;
+  loadImg(MAP_PATH, img => {
+    assets.map = img;
+    worldW = Math.round(img.width * (VH / img.height));
+    camX = Math.max(0, (worldW - VW) / 2);
+  });
+
+  for (const [id, cls] of Object.entries(CLASSES)) {
+    assets.sheets[id] = {};
+    for (const [animName, cfg] of Object.entries(cls.anims)) {
+      loadImg(`${cls.folder}/${cfg.file}`, img => {
+        assets.sheets[id][animName] = {
+          img,
+          fw: img.width / cfg.frames,
+          fh: img.height,
+          frames: cfg.frames
+        };
+      });
+    }
+  }
+
+  // Estado da interface
+  let mode = 'inspect'; // 'inspect' | 'combat'
+  let inspectAnim = 'idle';
+  let inspectFlip = false;
+  let inspectFps = 10;
+  let inspectScale = 1.5;
+  let autoWave = true;
+
+  // Câmera horizontal
+  let camX = 110;
+  const keys = {};
+  let dragging = false, dragStartX = 0, camStartX = 0;
+
+  window.addEventListener('keydown', e => { keys[e.key.toLowerCase()] = true; });
+  window.addEventListener('keyup', e => { keys[e.key.toLowerCase()] = false; });
+  canvas.addEventListener('mousedown', e => { dragging = true; dragStartX = e.clientX; camStartX = camX; });
+  window.addEventListener('mouseup', () => { dragging = false; });
+  window.addEventListener('mousemove', e => {
+    if (!dragging) return;
+    const dx = (e.clientX - dragStartX) * (VW / canvas.getBoundingClientRect().width);
+    camX = clampCam(camStartX - dx);
+  });
+  canvas.addEventListener('touchstart', e => {
+    if (e.touches.length !== 1) return;
+    e.preventDefault();
+    dragging = true;
+    dragStartX = e.touches[0].clientX;
+    camStartX = camX;
+  }, { passive: false });
+  canvas.addEventListener('touchmove', e => {
+    if (!dragging || e.touches.length !== 1) return;
+    e.preventDefault();
+    const dx = (e.touches[0].clientX - dragStartX) * (VW / canvas.getBoundingClientRect().width);
+    camX = clampCam(camStartX - dx);
+  }, { passive: false });
+  canvas.addEventListener('touchend', () => { dragging = false; });
+  canvas.addEventListener('touchcancel', () => { dragging = false; });
+
+  function clampCam(x) {
+    return Math.max(0, Math.min(Math.max(0, worldW - VW), x));
+  }
+
+  // Controles de UI
+  const btnInspect = document.getElementById('btnModeInspect');
+  const btnCombat = document.getElementById('btnModeCombat');
+  const inspectBar = document.getElementById('inspectBar');
+  const combatBar = document.getElementById('combatBar');
+
+  btnInspect.onclick = () => {
+    mode = 'inspect';
+    btnInspect.classList.add('active');
+    btnCombat.classList.remove('active');
+    inspectBar.classList.remove('hidden');
+    combatBar.classList.add('hidden');
+  };
+  btnCombat.onclick = () => {
+    mode = 'combat';
+    btnCombat.classList.add('active');
+    btnInspect.classList.remove('active');
+    combatBar.classList.remove('hidden');
+    inspectBar.classList.add('hidden');
+    if (units.length === 0) spawnInitialWave();
+  };
+
+  document.querySelectorAll('.anim-btn').forEach(btn => {
+    btn.onclick = () => {
+      document.querySelectorAll('.anim-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      inspectAnim = btn.dataset.anim;
+      inspectTimer = 0;
+    };
+  });
+
+  const btnFlip = document.getElementById('btnFlip');
+  btnFlip.onclick = () => {
+    inspectFlip = !inspectFlip;
+    btnFlip.textContent = inspectFlip ? 'Direção: Esquerda ←' : 'Direção: Direita →';
+  };
+
+  const fpsSlider = document.getElementById('fpsSlider');
+  fpsSlider.oninput = () => {
+    inspectFps = Number(fpsSlider.value);
+    document.getElementById('fpsVal').textContent = inspectFps;
+  };
+
+  const scaleSlider = document.getElementById('scaleSlider');
+  scaleSlider.oninput = () => {
+    inspectScale = Number(scaleSlider.value);
+    document.getElementById('scaleVal').textContent = inspectScale + '×';
+  };
+
+  // Combate Demo
+  let units = [];
+  let projectiles = [];
+  let particles = [];
+  let nextUid = 1;
+  let waveTimer = 0;
+  let inspectTimer = 0;
+  const GROUND_Y = 304;
+
+  function spawnUnit(classId, team, customX) {
+    const cls = CLASSES[classId];
+    const laneOffset = (Math.random() - 0.5) * 30;
+    const x = customX !== undefined ? customX : (team === 'ally' ? camX + 60 : camX + VW - 60);
+    units.push({
+      id: nextUid++,
+      classId,
+      team,
+      x: Math.max(30, Math.min(worldW - 30, x)),
+      y: GROUND_Y + laneOffset,
+      hp: cls.hp,
+      maxHp: cls.hp,
+      state: 'walk',
+      animStep: 0,
+      animAcc: 0,
+      cd: Math.random() * 0.3,
+      hitDone: false,
+      flash: 0
+    });
+  }
+
+  function spawnInitialWave() {
+    const mid = camX + VW / 2;
+    spawnUnit('tanque_rj', 'ally', mid - 150);
+    spawnUnit('guerreiro_rj', 'ally', mid - 205);
+    spawnUnit('arqueiro_rj', 'ally', mid - 265);
+    spawnUnit('tanque_rj', 'enemy', mid + 150);
+    spawnUnit('guerreiro_rj', 'enemy', mid + 205);
+    spawnUnit('arqueiro_rj', 'enemy', mid + 265);
+    waveTimer = 5.5;
+  }
+
+  document.getElementById('spawnAllyTank').onclick = () => spawnUnit('tanque_rj', 'ally');
+  document.getElementById('spawnAllyMelee').onclick = () => spawnUnit('guerreiro_rj', 'ally');
+  document.getElementById('spawnAllyRanged').onclick = () => spawnUnit('arqueiro_rj', 'ally');
+  document.getElementById('spawnEnemyTank').onclick = () => spawnUnit('tanque_rj', 'enemy');
+  document.getElementById('spawnEnemyMelee').onclick = () => spawnUnit('guerreiro_rj', 'enemy');
+  document.getElementById('spawnEnemyRanged').onclick = () => spawnUnit('arqueiro_rj', 'enemy');
+  document.getElementById('btnClear').onclick = () => { units = []; projectiles = []; particles = []; };
+
+  const btnAutoWave = document.getElementById('btnAutoWave');
+  btnAutoWave.onclick = () => {
+    autoWave = !autoWave;
+    btnAutoWave.classList.toggle('active', autoWave);
+    btnAutoWave.textContent = autoWave ? 'Auto-ondas: ON' : 'Auto-ondas: OFF';
+  };
+
+  function spawnSparks(x, y, color, count = 6) {
+    for (let i = 0; i < count; i++) {
+      const a = Math.random() * Math.PI * 2;
+      const spd = 30 + Math.random() * 80;
+      particles.push({
+        x, y,
+        vx: Math.cos(a) * spd,
+        vy: Math.sin(a) * spd - 30,
+        life: 0.25 + Math.random() * 0.2,
+        maxLife: 0.45,
+        color,
+        size: 2 + Math.floor(Math.random() * 2)
+      });
+    }
+  }
+
+  function updateCombat(dt) {
+    if (autoWave) {
+      waveTimer -= dt;
+      if (waveTimer <= 0) {
+        waveTimer = 5.2;
+        const allies = units.filter(u => u.team === 'ally').length;
+        const enemies = units.filter(u => u.team === 'enemy').length;
+        const pool = ['guerreiro_rj', 'guerreiro_rj', 'arqueiro_rj', 'tanque_rj'];
+        if (allies < 8) spawnUnit(pool[Math.floor(Math.random() * pool.length)], 'ally', camX + 40);
+        if (enemies < 8) spawnUnit(pool[Math.floor(Math.random() * pool.length)], 'enemy', camX + VW - 40);
+      }
+    }
+
+    for (const u of units) {
+      const cls = CLASSES[u.classId];
+      if (u.flash > 0) u.flash -= dt;
+      if (u.cd > 0) u.cd -= dt;
+
+      // Procurar alvo inimigo mais próximo
+      let target = null, bestDist = Infinity;
+      for (const other of units) {
+        if (other.team === u.team || other.hp <= 0) continue;
+        const d = Math.abs(other.x - u.x);
+        if (d < bestDist) { bestDist = d; target = other; }
+      }
+
+      const dir = u.team === 'ally' ? 1 : -1;
+
+      if (u.state === 'attack') {
+        const cfg = cls.anims.attack;
+        u.animAcc += dt * cfg.fps;
+        if (u.animAcc >= 1) {
+          u.animAcc -= 1;
+          u.animStep++;
+          if (!u.hitDone && u.animStep >= cfg.hitStep) {
+            u.hitDone = true;
+            if (cls.ranged) {
+              projectiles.push({
+                x: u.x + dir * 20,
+                y: u.y - 26,
+                vx: dir * 270,
+                team: u.team,
+                dmg: cls.dmg,
+                life: 1.6
+              });
+            } else if (target && Math.abs(target.x - u.x) <= cls.range + 22) {
+              target.hp -= cls.dmg;
+              target.flash = 0.14;
+              spawnSparks(target.x, target.y - 24, u.classId === 'tanque_rj' ? '#fde047' : '#fff', 7);
+            }
+          }
+          if (u.animStep >= cfg.seq.length) {
+            u.state = 'idle';
+            u.animStep = 0;
+            u.hitDone = false;
+            u.cd = cls.cooldown;
+          }
+        }
+        continue;
+      }
+
+      if (target && bestDist <= cls.range) {
+        if (u.cd <= 0) {
+          u.state = 'attack';
+          u.animStep = 0;
+          u.animAcc = 0;
+          u.hitDone = false;
+        } else {
+          u.state = 'idle';
+        }
+      } else {
+        u.state = 'walk';
+        u.x = Math.max(24, Math.min(worldW - 24, u.x + dir * cls.speed * dt));
+      }
+
+      const cfg = cls.anims[u.state];
+      u.animAcc += dt * cfg.fps;
+      if (u.animAcc >= 1) {
+        u.animAcc -= 1;
+        u.animStep = (u.animStep + 1) % cfg.seq.length;
+      }
+    }
+
+    // Projéteis (flechas do Arqueiro)
+    for (let i = projectiles.length - 1; i >= 0; i--) {
+      const p = projectiles[i];
+      p.x += p.vx * dt;
+      p.life -= dt;
+      let hit = false;
+      for (const u of units) {
+        if (u.team === p.team || u.hp <= 0) continue;
+        if (Math.abs(u.x - p.x) < 18 && Math.abs((u.y - 24) - p.y) < 34) {
+          u.hp -= p.dmg;
+          u.flash = 0.12;
+          spawnSparks(p.x, p.y, '#fcd34d', 5);
+          hit = true;
+          break;
+        }
+      }
+      if (hit || p.life <= 0 || p.x < 0 || p.x > worldW) projectiles.splice(i, 1);
+    }
+
+    // Remover mortos
+    for (let i = units.length - 1; i >= 0; i--) {
+      if (units[i].hp <= 0) {
+        spawnSparks(units[i].x, units[i].y - 22, '#f87171', 10);
+        units.splice(i, 1);
+      }
+    }
+
+    // Partículas
+    for (let i = particles.length - 1; i >= 0; i--) {
+      const pt = particles[i];
+      pt.x += pt.vx * dt;
+      pt.y += pt.vy * dt;
+      pt.vy += 220 * dt;
+      pt.life -= dt;
+      if (pt.life <= 0) particles.splice(i, 1);
+    }
+  }
+
+  function drawSpriteFrame(classId, animName, seqIdx, worldX, footY, scale, flip, opts = {}) {
+    const cls = CLASSES[classId];
+    const sheet = assets.sheets[classId]?.[animName];
+    if (!sheet) return;
+    const cfg = cls.anims[animName];
+    const frameIndex = cfg.seq[seqIdx % cfg.seq.length];
+    const sx = worldX - camX;
+    const dw = Math.round(sheet.fw * scale);
+    const dh = Math.round(sheet.fh * scale);
+    const drawY = Math.round(footY - (sheet.fh - cls.footOffset) * scale);
+
+    // Sombra elíptica sutil no chão
+    ctx.save();
+    ctx.fillStyle = opts.ringColor || 'rgba(0,0,0,0.30)';
+    ctx.beginPath();
+    ctx.ellipse(sx, footY + 1, 14 * scale, 4 * scale, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+
+    ctx.save();
+    ctx.translate(Math.round(sx), drawY);
+    if (flip) ctx.scale(-1, 1);
+    if (opts.flash) ctx.filter = 'brightness(2.2)';
+    ctx.drawImage(sheet.img, frameIndex * sheet.fw, 0, sheet.fw, sheet.fh, Math.round(-dw / 2), 0, dw, dh);
+    ctx.restore();
+  }
+
+  function drawMap() {
+    ctx.fillStyle = '#1b1d26';
+    ctx.fillRect(0, 0, VW, VH);
+    if (!assets.map) return;
+    const scale = VH / assets.map.height;
+    const srcX = camX / scale;
+    const srcW = VW / scale;
+    ctx.drawImage(assets.map, srcX, 0, srcW, assets.map.height, 0, 0, VW, VH);
+  }
+
+  let last = performance.now();
+  function loop(now) {
+    const dt = Math.min(0.05, (now - last) / 1000);
+    last = now;
+
+    // Movimento de câmera
+    const pan = 240 * dt;
+    if (keys['arrowleft'] || keys['a']) camX = clampCam(camX - pan);
+    if (keys['arrowright'] || keys['d']) camX = clampCam(camX + pan);
+
+    drawMap();
+
+    if (mode === 'inspect') {
+      inspectTimer += dt * inspectFps;
+      const center = camX + VW / 2;
+      const spacing = 145;
+      const list = ['tanque_rj', 'guerreiro_rj', 'arqueiro_rj'];
+      list.forEach((cid, i) => {
+        const wx = center + (i - 1) * spacing;
+        const fy = GROUND_Y + 4;
+        drawSpriteFrame(cid, inspectAnim, Math.floor(inspectTimer), wx, fy, inspectScale, inspectFlip);
+        ctx.fillStyle = 'rgba(10,12,18,0.72)';
+        const label = CLASSES[cid].label;
+        ctx.font = 'bold 12px system-ui';
+        const tw = ctx.measureText(label).width;
+        const sx = wx - camX;
+        ctx.fillRect(sx - tw / 2 - 7, fy + 14, tw + 14, 19);
+        ctx.fillStyle = CLASSES[cid].color;
+        ctx.textAlign = 'center';
+        ctx.fillText(label, sx, fy + 28);
+      });
+      document.getElementById('hudStatus').textContent =
+        `Modo Inspeção • ${inspectAnim.toUpperCase()} • ${inspectFps} FPS • ${inspectScale}×`;
+    } else {
+      updateCombat(dt);
+      const sorted = [...units].sort((a, b) => a.y - b.y);
+      for (const u of sorted) {
+        const flip = u.team === 'enemy';
+        const ringColor = u.team === 'ally' ? 'rgba(34,197,94,0.38)' : 'rgba(239,68,68,0.38)';
+        drawSpriteFrame(u.classId, u.state, u.animStep, u.x, u.y, 1.0, flip, {
+          ringColor,
+          flash: u.flash > 0
+        });
+        // Barra de HP
+        const sx = u.x - camX;
+        const bw = 30, bh = 4;
+        const bx = sx - bw / 2, by = u.y - 62;
+        ctx.fillStyle = 'rgba(0,0,0,0.65)';
+        ctx.fillRect(bx - 1, by - 1, bw + 2, bh + 2);
+        const pct = Math.max(0, u.hp / u.maxHp);
+        ctx.fillStyle = u.team === 'ally' ? '#22c55e' : '#ef4444';
+        ctx.fillRect(bx, by, Math.round(bw * pct), bh);
+      }
+
+      // Desenhar flechas em pixel art simples
+      for (const p of projectiles) {
+        const sx = p.x - camX;
+        const dir = p.vx >= 0 ? 1 : -1;
+        ctx.save();
+        ctx.translate(Math.round(sx), Math.round(p.y));
+        ctx.scale(dir, 1);
+        ctx.fillStyle = '#22182a';
+        ctx.fillRect(-9, -2, 18, 4);
+        ctx.fillStyle = '#a16207';
+        ctx.fillRect(-8, -1, 14, 2);
+        ctx.fillStyle = '#e5e7eb';
+        ctx.fillRect(5, -2, 4, 4);
+        ctx.fillStyle = '#f8fafc';
+        ctx.fillRect(-9, -2, 3, 1);
+        ctx.fillRect(-9, 1, 3, 1);
+        ctx.restore();
+      }
+
+      // Partículas
+      for (const pt of particles) {
+        ctx.fillStyle = pt.color;
+        ctx.globalAlpha = Math.max(0, pt.life / pt.maxLife);
+        ctx.fillRect(Math.round(pt.x - camX), Math.round(pt.y), pt.size, pt.size);
+        ctx.globalAlpha = 1;
+      }
+
+      const a = units.filter(u => u.team === 'ally').length;
+      const e = units.filter(u => u.team === 'enemy').length;
+      document.getElementById('hudStatus').textContent =
+        `Combate Demo • Aliados: ${a} | Inimigos: ${e}`;
+    }
+
+    requestAnimationFrame(loop);
+  }
+  requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>
